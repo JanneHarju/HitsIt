@@ -23,7 +23,7 @@ export function Scoreboard({ state }: { state: GameState }) {
             <span className="count">
               {p.timeline.length}/{state.settings.targetCards}
             </span>
-            <span className="tokens" title="Tokenit">
+            <span className="tokens" title="Kivet">
               {tokens(p.tokens)}
             </span>
           </li>
@@ -42,7 +42,7 @@ interface StandingsProps {
   detailed?: boolean;
 }
 
-/** Koko tilannenäkymä: sijoitukset, edistyminen, tokenit ja pelaajien aikajanat. */
+/** Koko tilannenäkymä: sijoitukset, edistyminen, kivet ja pelaajien aikajanat. */
 export function Standings({ state, title, showRound, detailed }: StandingsProps) {
   const target = state.settings.targetCards;
   const winners = new Set(state.winners);

@@ -103,7 +103,7 @@ function RemovePlayer({ state, onRemove }: { state: GameState; onRemove: (player
     const last = state.players.length === 2;
     const message = last
       ? `Poistetaanko ${player.name}? Peli päättyy ja toinen pelaaja voittaa.`
-      : `Poistetaanko ${player.name} pelistä? Hänen korttinsa ja tokeninsa poistuvat.`;
+      : `Poistetaanko ${player.name} pelistä? Hänen korttinsa ja kivensä poistuvat.`;
     if (window.confirm(message)) onRemove(player.id);
   };
 
@@ -226,7 +226,7 @@ function TurnView({ game }: { game: GameApi }) {
               className="secondary"
               disabled={active.tokens < 1}
               onClick={() => send({ type: 'SKIP_CARD' })}
-              title="Maksaa yhden tokenin ja hakee uuden kappaleen"
+              title="Maksaa yhden kiven ja hakee uuden kappaleen"
             >
               Ohita kappale (−1 🪙)
             </button>
@@ -235,7 +235,7 @@ function TurnView({ game }: { game: GameApi }) {
       ) : (
         <>
           <p className="hint">
-            Muut voivat haastaa käyttämällä tokenin: valitse haastaja ja sitten eri paikka. Jos {active.name} on väärässä,
+            Muut voivat haastaa käyttämällä kiven: valitse haastaja ja sitten eri paikka. Jos {active.name} on väärässä,
             kortin saa haastejärjestyksessä ensimmäinen oikein haastanut.
           </p>
           <div className="challengers">

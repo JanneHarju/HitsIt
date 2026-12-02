@@ -34,11 +34,11 @@ Client ID ei ole salaisuus. Kirjautuminen käyttää PKCE-vuota, joten Client Se
 2. Jokainen saa yhden aloituskortin aikajanalleen.
 3. **Vuoro:** paina *Aloita peli* / *Seuraava pelaaja*. Kappale alkaa soida heti. Kappaleen tietoja ei näytetä missään.
 4. Pelaaja valitsee aikajanalta paikan (klikkaamalla tai nuolinäppäimillä) ja painaa *Lukitse valinta* (Enter).
-5. **Haaste:** muut pelaajat voivat käyttää tokenin ja valita eri paikan. Jos vuorossa oleva on väärässä, vuorojärjestyksessä ensimmäinen oikein haastanut saa kortin.
-6. **Paljastus:** kappaleen nimi, esittäjä ja vuosi tulevat näkyviin. Isäntä rastittaa, arvasiko pelaaja kappaleen nimen ja esittäjän. Kun molemmat ovat oikein, pelaaja saa tokenin (enintään 5).
-7. Kun kaikki ovat pelanneet vuoronsa, näytetään **kierroksen tilanne**: sijoitukset, korttimäärät, tokenit ja kunkin kierroksen tulos.
+5. **Haaste:** muut pelaajat voivat käyttää kiven ja valita eri paikan. Jos vuorossa oleva on väärässä, vuorojärjestyksessä ensimmäinen oikein haastanut saa kortin.
+6. **Paljastus:** kappaleen nimi, esittäjä ja vuosi tulevat näkyviin. Isäntä rastittaa, arvasiko pelaaja kappaleen nimen ja esittäjän. Kun molemmat ovat oikein, pelaaja saa kiven (enintään 5).
+7. Kun kaikki ovat pelanneet vuoronsa, näytetään **kierroksen tilanne**: sijoitukset, korttimäärät, kivet ja kunkin kierroksen tulos.
 
-Sama vuosi käy kortin kummallekin puolelle. Tokenilla voi myös ohittaa kappaleen (−1 🪙) ennen sijoitusta. Jos vuosi on selvästi väärin, sen voi korjata paljastusnäkymässä (*Vuosi väärin? Korjaa*).
+Sama vuosi käy kortin kummallekin puolelle. Kivellä voi myös ohittaa kappaleen (−1 🪙) ennen sijoitusta. Jos vuosi on selvästi väärin, sen voi korjata paljastusnäkymässä (*Vuosi väärin? Korjaa*).
 
 Keskeneräinen peli tallentuu selaimeen, ja sen voi jatkaa sivun uudelleenlatauksen jälkeen.
 

@@ -427,7 +427,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
             />
           </label>
           <label>
-            Aloitustokenit
+            Aloituskivet
             <input
               type="number"
               min={0}
