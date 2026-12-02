@@ -1,6 +1,11 @@
 1. pelaajan rage quit
 2. generoi valmiita pitempiä soittolistoja valmiiksi josita valitaan randomilla joku
- * gerenroi 5000(tai sopiva määrä jotta suurin osa kappaleista on riittävän tunnettuja suomessa) kappaleen lista josta valitaan satunnaisesti peliin tasaisella vuosijakaumalla
+ gerenroi 5000(tai sopiva määrä jotta suurin osa kappaleista on riittävän tunnettuja suomessa) kappaleen lista josta valitaan satunnaisesti peliin tasaisella vuosijakaumalla. 
+ Eli siitä koko listasta voisi pelin aloituksessa poimia sattumanvaraisesti riittävän monta kappaletta pelaajamäärään suhteutettuna. 
+ Huomioiden mahdolliset kappaleiden skippaukset eli valitun kappalejoukko voi olla vaikka 5 pelaajalla ja 10:n kortin voitolla vaikka 100. Eli reilusti enemmän kuin 5*10. 
+ Se miksi mielestäni olisi hyvä tehdä tälläinen pelikerta kohtainen lista joka kerta että tulisi erikappalieta mutta jotta vuosikymmen jakauma olisi kuitenkin riittävän hallittu.
+ Niitä pohjalistoja voisi muutenkin olla useampia esimerkiksi genreittäin ja kielenmukaan. pohjalistoissa voi tietenkin olla päällekkäisyyksiä toisten pohjalistojen kanssa.
+ Pidä nykyinen lista kuitnekin varoiksi ennallaan.
 3. näytetään haastejärjestys joka pohjautuu pelaaja järjetykseen. seuraava vuorossa oleva on ensimmäinen haastaja jne.
 4. kortit eivät skaalaudu ja mahdu yhdelle riville nätisti. Kortteja joko pienemmiksi tai jotenkin muuten siten että ne eivät rivittyisi.
 5. tokenit tästä eteepäin kivinä koska ne näyttää kiviltä ja niitä on kiva heitellä

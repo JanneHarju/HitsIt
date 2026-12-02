@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { BUILTIN_COUNT, builtinCandidates } from '../game/builtinTracks';
-import { drawCards, mergeCandidates, shuffle } from '../game/deck';
+import { BASE_LISTS, catalogCandidates } from '../game/catalog';
+import { deckSizeFor, drawCards, mergeCandidates, sampleDeck, shuffle } from '../game/deck';
 import { createGame } from '../game/reducer';
 import type { Candidate } from '../game/types';
 import {
@@ -84,11 +84,18 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
   }, [ownPlaylists, settings.extraPlaylists]);
 
   const selectedPlaylists = playlists.filter((p) => settings.selectedPlaylistIds.includes(p.id));
-  const estimatedTracks =
-    (!spotify || settings.useBuiltin ? BUILTIN_COUNT : 0) + selectedPlaylists.reduce((sum, p) => sum + (p.trackCount ?? 50), 0);
+  const catalogSize = useMemo(() => catalogCandidates(settings.baseListIds).length, [settings.baseListIds]);
 
   const names = settings.playerNames;
   const setName = (index: number, value: string) => update({ playerNames: names.map((n, i) => (i === index ? value : n)) });
+
+  const sourceTracks = catalogSize + (spotify ? selectedPlaylists.reduce((sum, p) => sum + (p.trackCount ?? 50), 0) : 0);
+  const estimatedTracks = Math.min(sourceTracks, deckSizeFor(names.length, settings.targetCards));
+
+  const toggleBaseList = (id: string) =>
+    update({
+      baseListIds: settings.baseListIds.includes(id) ? settings.baseListIds.filter((x) => x !== id) : [...settings.baseListIds, id],
+    });
 
   const login = async () => {
     setError(null);
@@ -130,7 +137,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
     if (trimmed.some((n) => !n)) return 'Anna jokaiselle pelaajalle nimi.';
     if (new Set(trimmed.map((n) => n.toLowerCase())).size !== trimmed.length) return 'Pelaajien nimien pitää olla erilaisia.';
     if (spotify && !loggedIn) return 'Yhdistä ensin Spotify tai valitse testitila.';
-    if (spotify && !settings.useBuiltin && selectedPlaylists.length === 0) return 'Valitse vähintään yksi kappalelähde.';
+    if (settings.baseListIds.length === 0 && !(spotify && selectedPlaylists.length > 0)) return 'Valitse vähintään yksi kappalelähde.';
     return null;
   };
 
@@ -147,11 +154,12 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
           lists.push(await getPlaylistCandidates(playlist.id));
         }
       }
-      // Soittolistat ensin, jotta niiden Spotify-URI:t säilyvät ja sisäänrakennettu lista tarkentaa vuoden.
-      if (!spotify || settings.useBuiltin) lists.push(builtinCandidates());
+      // Soittolistat ensin, jotta niiden Spotify-URI:t säilyvät ja pohjalistat tarkentavat vuoden.
+      lists.push(catalogCandidates(settings.baseListIds));
 
-      const deck = shuffle(mergeCandidates(lists));
       const playerCount = names.length;
+      // Pakka poimitaan jokaiselle pelille uudelleen niin, että vuodet jakautuvat tasaisesti.
+      const deck = sampleDeck(mergeCandidates(lists), deckSizeFor(playerCount, settings.targetCards));
       if (deck.length < playerCount + 10) {
         throw new Error(`Kappaleita on liian vähän (${deck.length}). Lisää kappalelähteitä tai vähennä pelaajia.`);
       }
@@ -230,7 +238,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
           </button>
         </div>
 
-        {!spotify && <p className="muted">Testitilassa pelataan sisäänrakennetulla listalla ilman musiikkia – hyödyllinen pelin kokeiluun.</p>}
+        {!spotify && <p className="muted">Testitilassa pelataan pohjalistojen kappaleilla ilman musiikkia – hyödyllinen pelin kokeiluun.</p>}
 
         {spotify && loggedIn && (
           <div className="row">
@@ -326,15 +334,15 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
 
       <section className="panel">
         <h2>2. Kappaleet</h2>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={!spotify || settings.useBuiltin}
-            disabled={!spotify}
-            onChange={(e) => update({ useBuiltin: e.target.checked })}
-          />
-          Sisäänrakennettu hittilista ({BUILTIN_COUNT} kappaletta, vuodet tarkistettu)
-        </label>
+        <h3>Pohjalistat</h3>
+        {BASE_LISTS.map((list) => (
+          <label key={list.id} className="check">
+            <input type="checkbox" checked={settings.baseListIds.includes(list.id)} onChange={() => toggleBaseList(list.id)} />
+            {list.name}
+            <span className="muted"> · {list.tracks.length} kpl</span>
+          </label>
+        ))}
+        <p className="muted">Joka peliin poimitaan pohjalistoista uusi pakka, jossa vuodet jakautuvat tasaisesti.</p>
 
         {spotify && loggedIn && (
           <>
@@ -437,7 +445,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
 
       <div className="actions center">
         <button type="button" className="primary big" disabled={!!busy} onClick={start}>
-          {busy ?? `Aloita peli (~${estimatedTracks} kappaletta)`}
+          {busy ?? `Aloita peli (~${estimatedTracks} kappaleen pakka)`}
         </button>
       </div>
     </div>

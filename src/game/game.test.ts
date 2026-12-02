@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { builtinCandidates } from './builtinTracks';
-import { candidateKey, drawCard, drawCards, mergeCandidates, normalizeText, shuffle } from './deck';
+import { candidateKey, deckSizeFor, drawCard, drawCards, mergeCandidates, normalizeText, sampleDeck, shuffle } from './deck';
 import {
   activePlayer,
   computeOutcome,
@@ -285,6 +285,46 @@ describe('pakka', () => {
     expect(items).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
+  describe('pakan poiminta', () => {
+    const track = (index: number, year: number): Candidate => ({ key: `k${index}`, title: `T${index}`, artist: 'X', year });
+    // Kymmenen vuotta, joista vuodella 2000 on 30 kappaletta ja muilla 5.
+    const pool = Array.from({ length: 10 }, (_, y) => Array.from({ length: y === 0 ? 30 : 5 }, (_, i) => track(y * 100 + i, 2000 + y))).flat();
+    const countByYear = (deck: Candidate[]) => deck.reduce((acc, c) => acc.set(c.year!, (acc.get(c.year!) ?? 0) + 1), new Map<number, number>());
+
+    it('jakaa vuodet tasaisesti, vaikka pohjalistassa yksi vuosi olisi yliedustettu', () => {
+      const counts = countByYear(sampleDeck(pool, 40));
+      expect([...counts.values()]).toEqual(Array(10).fill(4));
+    });
+
+    it('pakan alkuosa on vuosien suhteen tasapainoinen ja kappaleet ovat eri kappaleita', () => {
+      const deck = sampleDeck(pool, 40);
+      expect(new Set(deck.map((c) => c.key)).size).toBe(40);
+      for (const start of [0, 10, 20, 30]) expect(new Set(deck.slice(start, start + 10).map((c) => c.year)).size).toBe(10);
+    });
+
+    it('ottaa tasaisesti niin pitkälle kuin kappaleita riittää', () => {
+      const counts = countByYear(sampleDeck(pool, 60));
+      expect(counts.get(2000)).toBe(60 - 9 * 5);
+      expect(counts.get(2005)).toBe(5);
+      expect(sampleDeck(pool, 1000)).toHaveLength(pool.length);
+      expect(sampleDeck([], 10)).toEqual([]);
+    });
+
+    it('arpoo eri kappaleet eri kerroilla, mutta ei muuta pohjalistaa', () => {
+      const copy = [...pool];
+      const first = sampleDeck(pool, 20, () => 0.1).map((c) => c.key);
+      const second = sampleDeck(pool, 20, () => 0.9).map((c) => c.key);
+      expect(first).not.toEqual(second);
+      expect(pool).toEqual(copy);
+    });
+
+    it('pakan koko kasvaa pelaajamäärän ja voittorajan mukana', () => {
+      expect(deckSizeFor(5, 10)).toBeGreaterThanOrEqual(100);
+      expect(deckSizeFor(2, 3)).toBeGreaterThanOrEqual(40);
+      expect(deckSizeFor(6, 10)).toBeGreaterThan(deckSizeFor(5, 10));
+      expect(deckSizeFor(5, 12)).toBeGreaterThan(deckSizeFor(5, 10));
+    });
+  });
   it('nostaa ensimmäisen ratkaistavissa olevan kortin ja ohittaa muut', async () => {
     const deck = [candidate('A', 'x'), candidate('B', 'x'), candidate('C', 'x')];
     const resolve = async (c: Candidate) => (c.title === 'A' ? null : { key: c.key, title: c.title, artist: c.artist, year: 2000 });

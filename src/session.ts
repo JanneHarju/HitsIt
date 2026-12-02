@@ -4,7 +4,7 @@ import { createCardResolver } from './game/resolver';
 import { firstReleaseYear } from './spotify/musicbrainz';
 import { searchTrack, type DevicePreference } from './spotify/api';
 
-/** spotify = oikea peli Spotify-soitolla, demo = testitila ilman ääntä (vain sisäänrakennettu lista). */
+/** spotify = oikea peli Spotify-soitolla, demo = testitila ilman ääntä (vain pohjalistojen kappaleet). */
 export type Mode = 'spotify' | 'demo';
 
 export interface Session {
@@ -40,7 +40,8 @@ export interface Settings {
   startTokens: number;
   finishRound: boolean;
   checkOriginalYear: boolean;
-  useBuiltin: boolean;
+  /** Valitut sisäänrakennetut pohjalistat (katso game/catalog). */
+  baseListIds: string[];
   selectedPlaylistIds: string[];
   extraPlaylists: PlaylistRef[];
 }
@@ -53,7 +54,7 @@ export const DEFAULT_SETTINGS: Settings = {
   startTokens: 2,
   finishRound: true,
   checkOriginalYear: true,
-  useBuiltin: true,
+  baseListIds: ['mixed'],
   selectedPlaylistIds: [],
   extraPlaylists: [],
 };
@@ -64,7 +65,10 @@ const OUTPUT_KEY = 'hitser.outputDevice';
 
 export function loadSettings(): Settings {
   try {
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') };
+    const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
+    // Aiempi "sisäänrakennettu lista" -valinta korvautui pohjalistojen valinnalla.
+    if (stored.baseListIds === undefined && stored.useBuiltin === false) stored.baseListIds = [];
+    return { ...DEFAULT_SETTINGS, ...stored };
   } catch {
     return DEFAULT_SETTINGS;
   }

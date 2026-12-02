@@ -53,13 +53,19 @@ Soittolaite valitaan etusivun *Soitin*-osion tai pelin soittimen *Soittolaite*-l
 
 ## Kappalelähteet ja julkaisuvuosi
 
-- **Sisäänrakennettu hittilista:** yli 200 kappaletta, joiden alkuperäiset julkaisuvuodet on tarkistettu. Kappaleet haetaan Spotifysta soitettaessa.
+- **Pohjalistat:** noin 4 500 sisäänrakennettua kappaletta (suomi, englanti ja muut kielet), jotka voi valita yhdeksi tai useammaksi listaksi: *Sekalainen*, *Suomalainen*, *Englanninkielinen*, *Muut kielet*, *Rock*, *Pop*, *Disco ja tanssi*, *Hip hop ja R&B*, *Iskelmä* ja *Klassikot*. Listoissa on tarkoituksella päällekkäisyyksiä, ja samat kappaleet yhdistetään.
+- **Uusi pakka joka pelille:** peli poimii pohjalistoista (ja valituista omista soittolistoista) satunnaisesti pakan, jossa on reilusti enemmän kappaleita kuin peliin tarvitaan (3 × pelaajat × voittoraja, vähintään 60). Pakka poimitaan niin, että julkaisuvuodet jakautuvat mahdollisimman tasaisesti, joten kaikki vuosikymmenet tulevat mukaan ja kappaleet vaihtelevat pelistä toiseen. Kappaleet haetaan Spotifysta soitettaessa.
+- **Klassikot:** alkuperäinen yli 200 kappaleen lista, jonka julkaisuvuodet on tarkistettu. Sen kappaleet pitävät myös sekalaisen listan vuodet oikeina.
 - **Omat soittolistat:** valitse omia tai yhteiskäyttöisiä soittolistoja tai liitä linkki. Spotify antaa kappaleet vain näistä, eikä toisen tekemää listaa voi lukea. Kopioi se ensin omaan kirjastoosi.
-- **Alkuperäinen vuosi:** Spotifyn albumivuosi on usein kokoelman tai remasteroinnin vuosi. Sovellus tarkistaa siksi varhaisimman julkaisuvuoden [MusicBrainzista](https://musicbrainz.org) kappaleen ISRC-koodilla ja käyttää sitä, jos se on aikaisempi. Tarkistus on asetuksissa päällä oletuksena. Paljastusnäkymä kertoo, jos vuosi poikkeaa Spotifyn albumivuodesta.
+- **Alkuperäinen vuosi:** pohjalistojen vuodet on koottu muistinvaraisesti, joten ne eivät ole luotettuja. Spotifyn albumivuosi on lisäksi usein kokoelman tai remasteroinnin vuosi. Sovellus tarkistaa siksi varhaisimman julkaisuvuoden [MusicBrainzista](https://musicbrainz.org) kappaleen ISRC-koodilla ja käyttää sitä, jos se on aikaisempi. Tarkistus on asetuksissa päällä oletuksena. Paljastusnäkymä kertoo, jos vuosi poikkeaa Spotifyn albumivuodesta.
+
+### Pohjalistojen muokkaus
+
+Pohjalistat ovat tekstitiedostoja kansiossa `src/game/catalog/`, ja jokainen rivi on muotoa `Kappale | Esittäjä | Alkuperäinen julkaisuvuosi`. Uuden kappaleen voi lisätä sopivaan tiedostoon (`fi-rock.txt`, `en-pop.txt` jne.), ja listat kootaan tiedostoista tiedostossa `src/game/catalog/index.ts`.
 
 ## Testitila
 
-*Testitila (ei ääntä)* pelaa sisäänrakennetulla listalla ilman Spotifya. Se sopii pelin kokeiluun ja kehitykseen.
+*Testitila (ei ääntä)* pelaa pohjalistojen kappaleilla ilman Spotifya. Se sopii pelin kokeiluun ja kehitykseen.
 
 ## Komennot
 
@@ -75,7 +81,7 @@ npm run preview    # tuotantobuildin esikatselu osoitteessa 127.0.0.1:5173
 
 | Polku | Sisältö |
 | --- | --- |
-| `src/game/` | Pelilogiikka: säännöt (`rules.ts`), tilakone (`reducer.ts`), pakka ja kortin nosto (`deck.ts`, `resolver.ts`), hittilista (`builtinTracks.ts`) |
+| `src/game/` | Pelilogiikka: säännöt (`rules.ts`), tilakone (`reducer.ts`), pakka ja kortin nosto (`deck.ts`, `resolver.ts`), klassikkolista (`builtinTracks.ts`) ja pohjalistat (`catalog/`) |
 | `src/spotify/` | PKCE-kirjautuminen, Web API, Web Playback SDK -soitin ja MusicBrainz-vuositarkistus |
 | `src/ui/` | React-näkymät: asetukset, peli, aikajana, tilannetaulut |
 | `src/session.ts` | Istunto, asetusten ja pelin tallennus |

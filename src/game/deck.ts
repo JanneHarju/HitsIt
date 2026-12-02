@@ -26,6 +26,35 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
   return result;
 }
 
+/** Pakan koko: reilusti yli pelaajat × kortit, koska väärät arvaukset ja ohitetut kappaleet kuluttavat pakkaa. */
+export function deckSizeFor(playerCount: number, targetCards: number): number {
+  return Math.max(60, playerCount * targetCards * 3);
+}
+
+/**
+ * Poimii enintään `size` kappaletta mahdollisimman tasaisella vuosijakaumalla. Pakka muodostuu kierroksista,
+ * joilla kukin vuosi esiintyy kerran, joten myös pakan alkuosa on vuosien suhteen tasapainoinen.
+ */
+export function sampleDeck(candidates: readonly Candidate[], size: number, random: () => number = Math.random): Candidate[] {
+  const byYear = new Map<number | undefined, Candidate[]>();
+  for (const candidate of candidates) {
+    const bucket = byYear.get(candidate.year);
+    if (bucket) bucket.push(candidate);
+    else byYear.set(candidate.year, [candidate]);
+  }
+
+  let buckets = [...byYear.values()].map((bucket) => shuffle(bucket, random));
+  const result: Candidate[] = [];
+  while (result.length < size && buckets.length > 0) {
+    for (const bucket of shuffle(buckets, random)) {
+      if (result.length === size) break;
+      result.push(bucket.pop()!);
+    }
+    buckets = buckets.filter((bucket) => bucket.length > 0);
+  }
+  return result;
+}
+
 /** Yhdistää lähteet ja poistaa samat kappaleet. Luotettava vuosi ja Spotify-URI yhdistetään samaan kappaleeseen. */
 export function mergeCandidates(lists: Candidate[][]): Candidate[] {
   const byKey = new Map<string, Candidate>();
