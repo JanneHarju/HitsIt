@@ -197,6 +197,94 @@ describe('peli', () => {
     });
   });
 
+  describe('pelaajan poisto', () => {
+    const remove = (playerId: number): Action => ({ type: 'REMOVE_PLAYER', playerId });
+
+    it('vuorossa olevan poisto hylkää vuoron ja seuraava pelaaja saa uuden kortin', () => {
+      const game = run(withCard(newGame(['A', 'B', 'C'], [1980, 1990, 2000]), card(1970)), remove(0));
+      expect(game.players.map((p) => p.name)).toEqual(['B', 'C']);
+      expect(game.phase).toBe('loading');
+      expect(game.turn).toBeNull();
+      expect(activePlayer(game).name).toBe('B');
+    });
+
+    it('aiemmin vuorossa olleen poisto siirtää vuoroindeksiä', () => {
+      let game = withCard(newGame(['A', 'B', 'C'], [1980, 1990, 2000], { startTokens: 0 }), card(1970));
+      game = run(game, { type: 'SELECT_SLOT', slot: 0 }, { type: 'LOCK_SLOT' }, { type: 'ADVANCE' });
+      expect(activePlayer(game).name).toBe('B');
+      game = run(game, remove(0));
+      expect(game.turnIndex).toBe(0);
+      expect(activePlayer(game).name).toBe('B');
+      expect(game.phase).toBe('loading');
+    });
+
+    it('myöhemmin vuorossa olevan poisto ei muuta vuoroa', () => {
+      const base = withCard(newGame(['A', 'B', 'C'], [1980, 1990, 2000]), card(1970));
+      const game = run(base, remove(2));
+      expect(game.phase).toBe('placing');
+      expect(game.turn?.card).toEqual(base.turn?.card);
+      expect(activePlayer(game).name).toBe('A');
+    });
+
+    it('poistetun haaste perutaan', () => {
+      let game = run(withCard(newGame(['A', 'B', 'C'], [1980, 2000, 2000]), card(1985)), { type: 'SELECT_SLOT', slot: 0 }, { type: 'LOCK_SLOT' });
+      game = run(game, { type: 'SET_CHALLENGE', playerId: 1, slot: 1 }, remove(1));
+      expect(game.phase).toBe('challenge');
+      expect(game.turn?.challenges).toEqual([]);
+    });
+
+    it('viimeisen vuorossa olleen poisto päättää kierroksen', () => {
+      const play = (state: GameState) =>
+        run(state, { type: 'CARD_DRAWN', card: card(1970), deck: [] }, { type: 'SELECT_SLOT', slot: 0 }, { type: 'LOCK_SLOT' }, { type: 'ADVANCE' });
+      let game = run(newGame(['A', 'B', 'C'], [1980, 1990, 2000], { startTokens: 0 }), { type: 'BEGIN_ROUND' });
+      game = run(play(play(game)), { type: 'CARD_DRAWN', card: card(1960), deck: [] });
+      expect(game.turnIndex).toBe(2);
+      game = run(game, remove(2));
+      expect(game.phase).toBe('standings');
+      expect(game.turnIndex).toBe(0);
+    });
+
+    it('paljastuksessa vuorossa olevan poisto palauttaa haastajien tokenit', () => {
+      let game = run(withCard(newGame(['A', 'B', 'C'], [1980, 2000, 2000]), card(1985)), { type: 'SELECT_SLOT', slot: 0 }, { type: 'LOCK_SLOT' });
+      game = run(game, { type: 'SET_CHALLENGE', playerId: 1, slot: 1 }, { type: 'REVEAL' });
+      expect(game.players[1].tokens).toBe(0);
+      game = run(game, remove(0));
+      expect(game.players.map((p) => p.tokens)).toEqual([1, 1]);
+      expect(game.phase).toBe('loading');
+    });
+
+    it('aloitusvaiheessa ensimmäisen poisto siirtää aloitusvuoron seuraavalle', () => {
+      const game = run(newGame(['A', 'B', 'C'], [1980, 1990, 2000]), remove(0));
+      expect(game.phase).toBe('ready');
+      expect(activePlayer(game).name).toBe('B');
+    });
+
+    it('viimeiseksi jäänyt pelaaja voittaa', () => {
+      const game = run(withCard(newGame(['A', 'B'], [1980, 1990]), card(1970)), remove(0));
+      expect(game.phase).toBe('finished');
+      expect(game.winners).toEqual([1]);
+      expect(activePlayer(game).name).toBe('B');
+    });
+
+    it('kierroksen lopussa voitto ratkeaa jos joku on jo ylittänyt rajan', () => {
+      let game = newGame(['A', 'B', 'C'], [1980, 1990, 2000], { startTokens: 0, targetCards: 2 });
+      game = run(game, { type: 'BEGIN_ROUND' }, { type: 'CARD_DRAWN', card: card(1970), deck: [] }, { type: 'SELECT_SLOT', slot: 0 }, { type: 'LOCK_SLOT' }, { type: 'ADVANCE' });
+      expect(game.phase).toBe('loading');
+      game = run(game, { type: 'CARD_DRAWN', card: card(2020), deck: [] }, { type: 'SELECT_SLOT', slot: 0 }, { type: 'LOCK_SLOT' }, { type: 'ADVANCE' });
+      game = run(game, { type: 'CARD_DRAWN', card: card(2030), deck: [] });
+      game = run(game, remove(2));
+      expect(game.phase).toBe('finished');
+      expect(game.winners).toEqual([0]);
+    });
+
+    it('tuntematon tai päättyneen pelin poisto ei tee mitään', () => {
+      const game = newGame(['A', 'B', 'C'], [1980, 1990, 2000]);
+      expect(run(game, remove(9))).toBe(game);
+      const finished = run(game, { type: 'DECK_EMPTY' });
+      expect(run(finished, remove(0))).toBe(finished);
+    });
+  });
+
   it('vuoden korjaus muuttaa tuloksen', () => {
     let game = withCard(newGame(['A', 'B'], [1980, 1990], { startTokens: 0 }), card(1970));
     game = run(game, { type: 'SELECT_SLOT', slot: 0 }, { type: 'LOCK_SLOT' });

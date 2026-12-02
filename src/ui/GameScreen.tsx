@@ -1,6 +1,7 @@
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { activePlayer, canChallenge, computeOutcome, gameReducer, type GameState } from '../game/reducer';
 import { validSlotRange } from '../game/rules';
+import type { Player } from '../game/types';
 import type { Session } from '../session';
 import { playerColor } from './colors';
 import { NowPlaying } from './NowPlaying';
@@ -29,6 +30,7 @@ export function GameScreen({ session, onExit }: Props) {
         <span className="brand">🎵 Hitser</span>
         {state.phase !== 'finished' && <span className="round">Kierros {state.round}</span>}
         <span className="spacer" />
+        {state.phase !== 'finished' && <RemovePlayer state={state} onRemove={(id) => send({ type: 'REMOVE_PLAYER', playerId: id })} />}
         <button type="button" className="ghost" onClick={exit}>
           Lopeta peli
         </button>
@@ -94,6 +96,34 @@ export function GameScreen({ session, onExit }: Props) {
 
 type GameApi = ReturnType<typeof useGame>;
 
+function RemovePlayer({ state, onRemove }: { state: GameState; onRemove: (playerId: number) => void }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const remove = (player: Player) => {
+    if (ref.current) ref.current.open = false;
+    const last = state.players.length === 2;
+    const message = last
+      ? `Poistetaanko ${player.name}? Peli päättyy ja toinen pelaaja voittaa.`
+      : `Poistetaanko ${player.name} pelistä? Hänen korttinsa ja tokeninsa poistuvat.`;
+    if (window.confirm(message)) onRemove(player.id);
+  };
+
+  return (
+    <details className="remove-player" ref={ref}>
+      <summary>Poista pelaaja</summary>
+      <ul>
+        {state.players.map((p) => (
+          <li key={p.id}>
+            <button type="button" className="ghost" style={{ '--c': playerColor(p.id) } as CSSProperties} onClick={() => remove(p)}>
+              <span className="dot" />
+              {p.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function Notice({ game }: { game: GameApi }) {
   if (!game.notice) return null;
   return (
@@ -131,7 +161,7 @@ function TurnView({ game }: { game: GameApi }) {
   const challenging = state.phase === 'challenge';
   const [picking, setPicking] = useState<number | null>(null);
 
-  useEffect(() => setPicking(null), [state.phase]);
+  useEffect(() => setPicking(null), [state.phase, state.players.length]);
 
   // Nuolinäppäimet siirtävät valintaa ja Enter lukitsee sen.
   useEffect(() => {

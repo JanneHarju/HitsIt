@@ -63,6 +63,7 @@ export type Action =
   | { type: 'REVEAL' }
   | { type: 'TOGGLE_GUESS'; field: 'title' | 'artist' }
   | { type: 'SET_YEAR'; year: number | undefined }
+  | { type: 'REMOVE_PLAYER'; playerId: number }
   | { type: 'ADVANCE' };
 
 export interface Outcome {
@@ -148,6 +149,43 @@ function advance(state: GameState): GameState {
   }
   if (roundEnds) return { ...next, phase: 'standings', turnIndex: 0 };
   return { ...next, phase: 'loading', turnIndex: state.turnIndex + 1 };
+}
+
+/** Poistaa pelaajan kesken pelin; viimeiseksi jäänyt pelaaja voittaa. */
+function removePlayer(state: GameState, playerId: number): GameState {
+  const index = state.players.findIndex((p) => p.id === playerId);
+  if (index < 0 || state.players.length < 2 || state.phase === 'finished') return state;
+
+  const players = state.players.filter((p) => p.id !== playerId);
+  if (players.length === 1) {
+    return { ...state, players, phase: 'finished', turn: null, turnIndex: 0, winners: [players[0].id] };
+  }
+
+  if (index !== state.turnIndex) {
+    const turn = state.turn && {
+      ...state.turn,
+      challenges: state.turn.challenges.filter((c) => c.playerId !== playerId),
+    };
+    return { ...state, players, turn, turnIndex: index < state.turnIndex ? state.turnIndex - 1 : state.turnIndex };
+  }
+
+  // Vuorossa ollut pelaaja poistuu: kesken jäänyt vuoro hylätään ja vuoro siirtyy seuraavalle.
+  const refunded = new Set(state.phase === 'reveal' ? state.turn?.challenges.map((c) => c.playerId) : []);
+  const next: GameState = {
+    ...state,
+    turn: null,
+    players: players.map((p) => (refunded.has(p.id) ? { ...p, tokens: Math.min(MAX_TOKENS, p.tokens + 1) } : p)),
+  };
+
+  // Odotustiloissa vuoro on nimellisesti ensimmäisellä pelaajalla, ja hänen poistuessaan seuraava ottaa paikan.
+  if (state.phase === 'ready' || state.phase === 'standings') return next;
+  if (state.turnIndex < players.length) return { ...next, phase: 'loading' };
+
+  const reached = players.some((p) => p.timeline.length >= state.settings.targetCards);
+  if (reached && state.settings.finishRound) {
+    return { ...next, phase: 'finished', turnIndex: 0, winners: leaders(players) };
+  }
+  return { ...next, phase: 'standings', turnIndex: 0 };
 }
 
 export function createGame(
@@ -265,6 +303,9 @@ export function gameReducer(state: GameState, action: Action): GameState {
       if (year !== undefined && (!Number.isInteger(year) || year < MIN_YEAR || year > 2100)) return state;
       return { ...state, turn: { ...state.turn, yearOverride: year } };
     }
+
+    case 'REMOVE_PLAYER':
+      return removePlayer(state, action.playerId);
 
     case 'ADVANCE':
       return advance(state);

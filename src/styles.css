@@ -327,6 +327,8 @@ input[type='checkbox'] {
 }
 
 .topbar {
+  position: relative;
+  z-index: 20;
   display: flex;
   align-items: center;
   gap: 18px;
@@ -347,6 +349,58 @@ input[type='checkbox'] {
 
 .spacer {
   flex: 1;
+}
+
+.remove-player {
+  position: relative;
+  color: var(--muted);
+}
+
+.remove-player summary {
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 12px;
+  list-style: none;
+}
+
+.remove-player summary::-webkit-details-marker {
+  display: none;
+}
+
+.remove-player summary:hover,
+.remove-player[open] summary {
+  color: var(--text);
+  background: rgb(255 255 255 / 6%);
+}
+
+.remove-player ul {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 10;
+  min-width: 180px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 40%);
+}
+
+.remove-player li button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+.remove-player .dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--c);
 }
 
 .layout {
