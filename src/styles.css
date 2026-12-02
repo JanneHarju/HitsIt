@@ -731,6 +731,11 @@ button.slot.interactive:not(:disabled):hover {
   background: color-mix(in srgb, var(--c) 30%, var(--panel-2));
 }
 
+.chip .order {
+  font-weight: 700;
+  opacity: 0.8;
+}
+
 /* ---------- Paljastus ---------- */
 
 .reveal {

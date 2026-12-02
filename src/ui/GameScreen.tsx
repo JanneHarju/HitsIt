@@ -188,7 +188,11 @@ function TurnView({ game }: { game: GameApi }) {
     addMarker(c.slot, { label: state.players.find((p) => p.id === c.playerId)!.name, color: playerColor(c.playerId) });
   }
 
-  const challengers = state.players.filter((p) => canChallenge(state, p.id));
+  const n = state.players.length;
+  const challengers = [...state.players.slice(state.turnIndex + 1), ...state.players.slice(0, state.turnIndex)].filter((p) =>
+    canChallenge(state, p.id),
+  );
+  const orderOf = (playerId: number) => (state.players.findIndex((p) => p.id === playerId) - state.turnIndex + n) % n;
   const disabledSlots = [turn.slot, ...turn.challenges.map((c) => c.slot)].filter((s): s is number => s !== null);
 
   return (
@@ -232,7 +236,7 @@ function TurnView({ game }: { game: GameApi }) {
         <>
           <p className="hint">
             Muut voivat haastaa käyttämällä tokenin: valitse haastaja ja sitten eri paikka. Jos {active.name} on väärässä,
-            ensimmäinen oikein haastanut saa kortin.
+            kortin saa haastejärjestyksessä ensimmäinen oikein haastanut.
           </p>
           <div className="challengers">
             {challengers.map((p) => {
@@ -248,7 +252,7 @@ function TurnView({ game }: { game: GameApi }) {
                     setPicking(existing ? null : picking === p.id ? null : p.id);
                   }}
                 >
-                  {p.name} · {p.tokens} 🪙 {existing ? '· haastaa (peru)' : picking === p.id ? '· valitse paikka' : ''}
+                  <span className="order">{orderOf(p.id)}.</span> {p.name} · {p.tokens} 🪙 {existing ? '· haastaa (peru)' : picking === p.id ? '· valitse paikka' : ''}
                 </button>
               );
             })}
