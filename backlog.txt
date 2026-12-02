@@ -15,7 +15,7 @@ x5. tokenit tästä eteepäin kivinä koska ne näyttää kiviltä ja niitä on 
 x9. initial commit
 x10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
 11. some integrointi?
-12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
+x12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
 13. riskianalyysi plagioinnista
 14. reduxi mahdollisesti käyttöön?
 15. paketoida sovellus johonkin monialusta tukeen
