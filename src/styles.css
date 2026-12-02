@@ -630,17 +630,85 @@ input[type='range'] {
 
 .timeline {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: stretch;
-  gap: 8px 6px;
-  padding: 10px 0;
+  gap: 6px;
+  padding: 10px 0 14px;
+  overflow-x: auto;
+}
+
+/* Kortit kutistuvat rivin mukaan; fontit skaalautuvat kortin leveyden mukaan (cqw). */
+/* Kortit menevät päällekkäin kuin korttikäsi, kun ne eivät muuten mahdu riville (--overlap asetetaan Timeline.tsx:ssä). */
+.timeline.crowded {
+  gap: 0;
+  padding: 30px 40px 60px;
+  overflow-y: hidden;
+}
+
+.timeline.crowded .card {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 158px;
+  max-width: none;
+  margin-right: calc(-1 * var(--overlap));
+  padding-left: 14px;
+  text-align: left;
+  transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg));
+  transform-origin: 50% 100%;
+  transition: transform 0.15s;
+}
+
+.timeline.crowded .card:nth-last-child(2) {
+  margin-right: 0;
+}
+
+.timeline.crowded .card:hover {
+  z-index: 2;
+  transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg)) translateY(-14px);
+}
+
+.timeline.crowded .card-year {
+  font-size: min(2.3rem, calc((158px - var(--overlap) - 29px) / 2.6));
+}
+
+/* Paikat leijuvat korttien päällä ja pysyvät aina klikattavina. */
+.timeline.crowded .slot {
+  z-index: 3;
+  flex: none;
+  min-width: 0;
+  width: 22px;
+  min-height: 44px;
+  align-self: flex-end;
+  margin: 0 -11px 18px;
+  background: var(--panel);
+  transform: translateY(var(--dy, 0px)) rotate(var(--rot, 0deg));
+}
+
+.timeline.crowded .slot:first-child {
+  margin-left: 0;
+}
+
+.timeline.crowded .slot:last-child {
+  margin-right: 0;
+}
+
+.timeline.crowded button.slot.interactive:not(:disabled):hover,
+.timeline.crowded .slot.selected {
+  background: color-mix(in srgb, var(--c) 45%, var(--panel));
+}
+
+.timeline.crowded .slot.correct {
+  background: color-mix(in srgb, var(--green) 25%, var(--panel));
 }
 
 .card {
   --hue: 200;
-  width: 158px;
+  flex: 1 1 158px;
+  min-width: 84px;
+  max-width: 158px;
   min-height: 176px;
-  flex: none;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -652,13 +720,14 @@ input[type='range'] {
 }
 
 .card-year {
-  font-size: 2.3rem;
+  font-size: clamp(1.2rem, 23cqw, 2.3rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   text-shadow: 0 2px 8px rgb(0 0 0 / 35%);
 }
 
 .card-title {
+  font-size: clamp(0.7rem, 10cqw, 1rem);
   font-weight: 700;
   line-height: 1.15;
   overflow-wrap: anywhere;
@@ -669,7 +738,7 @@ input[type='range'] {
 }
 
 .card-artist {
-  font-size: 0.85rem;
+  font-size: clamp(0.62rem, 8.6cqw, 0.85rem);
   opacity: 0.85;
   margin-top: 4px;
   overflow-wrap: anywhere;
@@ -677,9 +746,9 @@ input[type='range'] {
 
 .slot {
   position: relative;
-  width: 46px;
+  min-width: 26px;
   min-height: 176px;
-  flex: none;
+  flex: 0 1 46px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -774,6 +843,8 @@ button.slot.interactive:not(:disabled):hover {
 
 .reveal .card {
   width: 220px;
+  max-width: none;
+  flex: none;
   min-height: 250px;
   animation: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1);
 }

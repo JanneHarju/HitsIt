@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties } from 'react';
+import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Card } from '../game/types';
 import { cardHue } from './colors';
 
@@ -18,8 +18,8 @@ interface Props {
   correctRange?: [number, number];
 }
 
-export function CardFace({ card, small }: { card: Card; small?: boolean }) {
-  const style = { '--hue': cardHue(card.year) } as CSSProperties;
+export function CardFace({ card, small, style: extra }: { card: Card; small?: boolean; style?: CSSProperties }) {
+  const style = { '--hue': cardHue(card.year), ...extra } as CSSProperties;
   return (
     <div className={`card${small ? ' small' : ''}`} style={style}>
       <div className="card-year">{card.year}</div>
@@ -29,10 +29,50 @@ export function CardFace({ card, small }: { card: Card; small?: boolean }) {
   );
 }
 
+// Mitat vastaavat styles.css:n .card / .slot / .timeline -arvoja.
+const CARD_W = 158;
+const SLOT_W = 46;
+const GAP = 6;
+const CROWDED_SLOT_W = 22;
+const MAX_OVERLAP = CARD_W - 60;
+const FAN_PAD = 48;
+const MAX_STEP_DEG = 7;
+const TOTAL_SPREAD_DEG = 45;
+const DROOP_PX = 1.3;
+
+/** Viuhkan kallistus ja kaarevuus; position on 0 aikajanan keskellä. */
+function fanStyle(position: number, count: number): CSSProperties {
+  const step = Math.min(MAX_STEP_DEG, TOTAL_SPREAD_DEG / Math.max(1, count - 1));
+  return { '--rot': `${(position * step).toFixed(2)}deg`, '--dy': `${(position * position * DROOP_PX).toFixed(1)}px` } as CSSProperties;
+}
+
+/** Kuinka monta pikseliä kortit menevät päällekkäin, jotta ne mahtuvat riville (0 = mahtuvat sellaisenaan). */
+function overlapFor(count: number, width: number): number {
+  if (count < 2 || width <= 0) return 0;
+  const natural = count * CARD_W + (count + 1) * SLOT_W + 2 * count * GAP;
+  if (natural <= width) return 0;
+  const needed = (count * CARD_W + CROWDED_SLOT_W - (width - 2 * FAN_PAD)) / (count - 1);
+  return Math.min(MAX_OVERLAP, Math.max(1, Math.ceil(needed)));
+}
+
 export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], markers = {}, correctRange }: Props) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [overlap, setOverlap] = useState(0);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const update = () => setOverlap(overlapFor(cards.length, el.clientWidth));
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [cards.length]);
+
   const slot = (index: number) => {
     const slotMarkers = markers[index] ?? [];
     const correct = correctRange && index >= correctRange[0] && index <= correctRange[1];
+    const style = overlap > 0 ? fanStyle(index - cards.length / 2, cards.length) : undefined;
     const classes = ['slot'];
     if (onSelect) classes.push('interactive');
     if (selectedSlot === index) classes.push('selected');
@@ -48,12 +88,13 @@ export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], ma
       </>
     );
 
-    if (!onSelect) return <div className={classes.join(' ')}>{content}</div>;
+    if (!onSelect) return <div className={classes.join(' ')} style={style}>{content}</div>;
     const disabled = disabledSlots.includes(index);
     return (
       <button
         type="button"
         className={classes.join(' ')}
+        style={style}
         disabled={disabled}
         aria-label={`Aseta kortti paikkaan ${index + 1}`}
         aria-pressed={selectedSlot === index}
@@ -65,11 +106,15 @@ export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], ma
   };
 
   return (
-    <div className="timeline">
+    <div
+      ref={ref}
+      className={`timeline${overlap > 0 ? ' crowded' : ''}`}
+      style={{ '--overlap': `${overlap}px` } as CSSProperties}
+    >
       {cards.map((card, i) => (
         <Fragment key={card.key + i}>
           {slot(i)}
-          <CardFace card={card} />
+          <CardFace card={card} style={overlap > 0 ? fanStyle(i - (cards.length - 1) / 2, cards.length) : undefined} />
         </Fragment>
       ))}
       {slot(cards.length)}

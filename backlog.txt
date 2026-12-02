@@ -7,7 +7,7 @@ x2. generoi valmiita pitempiä soittolistoja valmiiksi josita valitaan randomill
  Niitä pohjalistoja voisi muutenkin olla useampia esimerkiksi genreittäin ja kielenmukaan. pohjalistoissa voi tietenkin olla päällekkäisyyksiä toisten pohjalistojen kanssa.
  Pidä nykyinen lista kuitnekin varoiksi ennallaan.
 x3. näytetään haastejärjestys joka pohjautuu pelaaja järjetykseen. seuraava vuorossa oleva on ensimmäinen haastaja jne.
-4. kortit eivät skaalaudu ja mahdu yhdelle riville nätisti. Kortteja joko pienemmiksi tai jotenkin muuten siten että ne eivät rivittyisi.
+x4. kortit eivät skaalaudu ja mahdu yhdelle riville nätisti. Kortteja joko pienemmiksi tai jotenkin muuten siten että ne eivät rivittyisi.
 x5. tokenit tästä eteepäin kivinä koska ne näyttää kiviltä ja niitä on kiva heitellä
 6. generoi logo
 7. pääsivulle logo ja nimi
