@@ -1,0 +1,16 @@
+1. pelaajan rage quit
+2. generoi valmiita pitempiä soittolistoja valmiiksi josita valitaan randomilla joku
+ * gerenroi 5000(tai sopiva määrä jotta suurin osa kappaleista on riittävän tunnettuja suomessa) kappaleen lista josta valitaan satunnaisesti peliin tasaisella vuosijakaumalla
+3. näytetään haastejärjestys joka pohjautuu pelaaja järjetykseen. seuraava vuorossa oleva on ensimmäinen haastaja jne.
+4. kortit eivät skaalaudu ja mahdu yhdelle riville nätisti. Kortteja joko pienemmiksi tai jotenkin muuten siten että ne eivät rivittyisi.
+5. tokenit tästä eteepäin kivinä koska ne näyttää kiviltä ja niitä on kiva heitellä
+6. generoi logo
+7. pääsivulle logo ja nimi
+8. asetukset asetussivulle pois päänäkymästä
+9. initial commit
+10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
+11. some integrointi?
+12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
+13. riskianalyysi plagioinnista
+14. reduxi mahdollisesti käyttöön?
+15. paketoida sovellus johonkin monialusta tukeen
