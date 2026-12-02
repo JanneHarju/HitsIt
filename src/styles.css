@@ -566,6 +566,32 @@ input[type='checkbox'] {
   gap: 10px;
 }
 
+.np-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.np-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.np-progress {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.np-progress-fill {
+  height: 100%;
+  background: var(--cyan);
+}
+
 .icon-btn {
   background: var(--panel-2);
   border: 1px solid var(--line);

@@ -201,6 +201,7 @@ function TurnView({ game }: { game: GameApi }) {
       <NowPlaying
         status={game.playerStatus}
         playing={game.playing}
+        progress={game.progress}
         output={game.output}
         onToggle={() => game.controls.toggle()}
         onRestart={() => game.controls.restart()}

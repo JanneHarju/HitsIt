@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { loadOutputDevice, saveOutputDevice } from '../session';
 import type { DevicePreference, SpotifyDevice } from '../spotify/api';
-import { SpotifyPlayer, type PlayerEvents } from '../spotify/player';
+import { SpotifyPlayer, type PlayerEvents, type Progress } from '../spotify/player';
 
 export type PlayerStatus = 'off' | 'connecting' | 'ready' | 'error';
 
@@ -74,6 +74,7 @@ export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) =
   const [status, setStatus] = useState<PlayerStatus>(enabled ? 'connecting' : 'off');
   const [playing, setPlaying] = useState(false);
   const [outputName, setOutputName] = useState<string | null>(null);
+  const [progress, setProgress] = useState<Progress | null>(null);
   const notice = useRef(onNotice);
   useEffect(() => {
     notice.current = onNotice;
@@ -84,6 +85,7 @@ export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) =
       setPlayer(null);
       setStatus('off');
       setPlaying(false);
+      setProgress(null);
       return;
     }
     setStatus('connecting');
@@ -92,6 +94,7 @@ export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) =
       onPlayingChange: setPlaying,
       onError: (m) => notice.current(m),
       onOutputChange: setOutputName,
+      onProgressChange: setProgress,
     });
     lease.player
       .then((p) => {
@@ -110,7 +113,7 @@ export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) =
     };
   }, [enabled]);
 
-  return { player, status, playing, outputName };
+  return { player, status, playing, outputName, progress };
 }
 
 /** Soittolaitteiden lista ja käyttäjän valinta. Valinta tallentuu, ja sitä käytetään sekä etusivulla että pelissä. */

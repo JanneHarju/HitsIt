@@ -18,6 +18,21 @@ export interface PlayerEvents {
   onError: (message: string) => void;
   /** Laite, jolle kappaleet soitetaan. Ilmoitetaan aina, kun se vaihtuu. */
   onOutputChange: (name: string) => void;
+  onProgressChange: (progress: Progress | null) => void;
+}
+
+/** Kappaleen kohta mittaushetkellä `at` (ms). Sen jälkeinen eteneminen lasketaan `progressAt`-funktiolla. */
+export interface Progress {
+  positionMs: number;
+  /** 0, kun kappaleen kestoa ei vielä tiedetä. */
+  durationMs: number;
+  playing: boolean;
+  at: number;
+}
+
+export function progressAt(progress: Progress, now: number): number {
+  const position = progress.positionMs + (progress.playing ? now - progress.at : 0);
+  return progress.durationMs > 0 ? Math.min(position, progress.durationMs) : position;
 }
 
 /** Tapahtumien vastaanottaja vaihtuu, kun sama soitin siirtyy etusivulta peliin. */
@@ -64,6 +79,7 @@ export class SpotifyPlayer {
   private remote = false;
   private playing = false;
   private hasTrack = false;
+  private progress: Progress | null = null;
   private outputId: string;
   private outputName: string = BROWSER_PREFERENCE.name;
   private pollTimer: ReturnType<typeof setInterval> | undefined;
@@ -115,7 +131,14 @@ export class SpotifyPlayer {
         if (!/no list was loaded/i.test(message)) hub.events.onError(`Soitto epäonnistui: ${message}`);
       });
       player.addListener('player_state_changed', (state) => {
-        if (state && instance && !instance.remote) instance.setPlaying(!state.paused);
+        if (!state || !instance || instance.remote) return;
+        instance.setPlaying(!state.paused);
+        instance.setProgress({
+          positionMs: state.position,
+          durationMs: state.duration,
+          playing: !state.paused,
+          at: Date.now(),
+        });
       });
       player.connect().then((ok) => {
         if (!ok) {
@@ -134,6 +157,7 @@ export class SpotifyPlayer {
     this.hub.events = events;
     events.onOutputChange(this.hasTrack ? this.outputName : (this.preference?.name ?? BROWSER_PREFERENCE.name));
     events.onPlayingChange(this.playing);
+    events.onProgressChange(this.progress);
   }
 
   private rebind(deviceId: string): void {
@@ -165,7 +189,10 @@ export class SpotifyPlayer {
       await this.startOn(this.browserOutput(), uri);
     }
     this.hasTrack = true;
-    if (this.remote) this.setPlaying(true);
+    if (this.remote) {
+      this.setProgress({ positionMs: 0, durationMs: 0, playing: true, at: Date.now() });
+      this.setPlaying(true);
+    }
   }
 
   private async startOn(output: Output, uri: string): Promise<void> {
@@ -249,6 +276,7 @@ export class SpotifyPlayer {
       return this.player.resume();
     }
     await this.command('seek', { position_ms: '0' });
+    if (this.progress) this.setProgress({ ...this.progress, positionMs: 0, at: Date.now() });
     if (!this.playing) await this.resume();
   }
 
@@ -331,6 +359,16 @@ export class SpotifyPlayer {
   private setPlaying(playing: boolean): void {
     this.playing = playing;
     this.events.onPlayingChange(playing);
+    const progress = this.progress;
+    if (progress && progress.playing !== playing) {
+      const now = Date.now();
+      this.setProgress({ ...progress, positionMs: progressAt(progress, now), playing, at: now });
+    }
+  }
+
+  private setProgress(progress: Progress | null): void {
+    this.progress = progress;
+    this.events.onProgressChange(progress);
   }
 
   private async resume(): Promise<void> {
@@ -367,6 +405,14 @@ export class SpotifyPlayer {
         this.useOutput({ id: device.id, name: device.name });
       }
       if (this.remote && state.is_playing !== this.playing) this.setPlaying(state.is_playing);
+      if (this.remote && device.id === this.outputId && state.item) {
+        this.setProgress({
+          positionMs: state.progress_ms ?? 0,
+          durationMs: state.item.duration_ms,
+          playing: state.is_playing,
+          at: Date.now(),
+        });
+      }
     } catch {
       // Seuraava kysely korjaa tilan.
     }

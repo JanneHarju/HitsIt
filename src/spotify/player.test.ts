@@ -49,7 +49,7 @@ describe('SpotifyPlayer soittolaite', () => {
     playback = undefined;
     gone = [];
     failPlays = 0;
-    events = { onPlayingChange: vi.fn(), onError: vi.fn(), onOutputChange: vi.fn() };
+    events = { onPlayingChange: vi.fn(), onError: vi.fn(), onOutputChange: vi.fn(), onProgressChange: vi.fn() };
     vi.stubGlobal('window', { Spotify: {} });
     vi.stubGlobal('Spotify', { Player: FakeSdkPlayer });
     vi.stubGlobal(
@@ -199,7 +199,12 @@ describe('SpotifyPlayer soittolaite', () => {
 
   it('siirtää tapahtumat uudelle näkymälle, kun sama soitin otetaan käyttöön uudelleen', async () => {
     const player = await SpotifyPlayer.create(events, null);
-    const next: PlayerEvents = { onPlayingChange: vi.fn(), onError: vi.fn(), onOutputChange: vi.fn() };
+    const next: PlayerEvents = {
+      onPlayingChange: vi.fn(),
+      onError: vi.fn(),
+      onOutputChange: vi.fn(),
+      onProgressChange: vi.fn(),
+    };
     player.attach(next);
     expect(next.onOutputChange).toHaveBeenCalledWith('Tämä selain');
     expect(next.onPlayingChange).toHaveBeenCalledWith(false);

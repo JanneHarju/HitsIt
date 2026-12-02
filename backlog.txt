@@ -13,7 +13,7 @@ x5. tokenit tästä eteepäin kivinä koska ne näyttää kiviltä ja niitä on 
 7. pääsivulle logo ja nimi
 8. asetukset asetussivulle pois päänäkymästä
 x9. initial commit
-10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
+x10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
 11. some integrointi?
 12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
 13. riskianalyysi plagioinnista

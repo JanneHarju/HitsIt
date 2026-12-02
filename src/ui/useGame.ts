@@ -13,7 +13,7 @@ export function useGame(session: Session) {
   );
 
   const [notice, setNotice] = useState<string | null>(null);
-  const { player, status: playerStatus, playing, outputName } = useSpotifyPlayer(session.mode === 'spotify', setNotice);
+  const { player, status: playerStatus, playing, outputName, progress } = useSpotifyPlayer(session.mode === 'spotify', setNotice);
   const output = useOutputControl(player, outputName, setNotice);
   const [drawError, setDrawError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -72,6 +72,7 @@ export function useGame(session: Session) {
     send,
     playerStatus,
     playing,
+    progress,
     notice,
     dismissNotice: () => setNotice(null),
     output,

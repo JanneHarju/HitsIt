@@ -60,6 +60,8 @@ export interface DevicePreference {
 export interface PlaybackState {
   is_playing: boolean;
   device?: SpotifyDevice;
+  progress_ms?: number | null;
+  item?: { duration_ms: number } | null;
 }
 
 /** Ilman tallennettua valintaa kappaleet jatkuvat laitteella, jolla musiikki soi. Tämä valinta pakottaa soiton tämän sivun omaan selainsoittimeen. */
