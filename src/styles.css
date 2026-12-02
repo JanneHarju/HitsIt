@@ -1153,6 +1153,208 @@ button.slot.interactive:not(:disabled):hover {
   }
 }
 
+/* ---------- Mobiili (pidä raja samana kuin Timeline.tsx:n VERTICAL_QUERY) ---------- */
+
+@media (max-width: 700px) {
+  body {
+    font-size: 16px;
+  }
+
+  button {
+    min-height: 44px;
+  }
+
+  button.big {
+    font-size: 1.1rem;
+    padding: 14px 20px;
+  }
+
+  .setup {
+    padding: 20px 12px 40px;
+  }
+
+  .setup-hero h1 {
+    font-size: 2.2rem;
+  }
+
+  .panel {
+    padding: 16px 14px;
+  }
+
+  .resume {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .topbar {
+    gap: 8px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+  }
+
+  .layout,
+  .layout.with-board {
+    padding: 14px 12px 28px;
+    gap: 16px;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .actions > button.big {
+    flex: 1 1 100%;
+  }
+
+  .turn-sub {
+    font-size: 0.95rem;
+  }
+
+  .now-playing {
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .mystery {
+    width: 68px;
+    height: 68px;
+    border-radius: 12px;
+  }
+
+  .mystery .question {
+    font-size: 2.2rem;
+  }
+
+  .np-side {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .np-label {
+    font-size: 1rem;
+  }
+
+  input[type='range'] {
+    flex: 1;
+    width: auto;
+    min-width: 80px;
+  }
+
+  .device-select {
+    max-width: none;
+    min-width: 0;
+  }
+
+  .chip {
+    padding: 10px 14px;
+  }
+
+  /* Pystyaikajana: vanhin ylhäällä, jokainen kortti omalla rivillään ja paikat leveinä kosketuskohteina. */
+  .timeline.vertical {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 6px 0 10px;
+    overflow: visible;
+  }
+
+  .timeline.vertical .card {
+    flex: none;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 64px;
+    display: grid;
+    grid-template-columns: 4.4rem minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-content: center;
+    align-items: center;
+    column-gap: 12px;
+    padding: 8px 14px;
+    text-align: left;
+  }
+
+  .timeline.vertical .card-year {
+    grid-row: 1 / span 2;
+    font-size: 1.7rem;
+  }
+
+  .timeline.vertical .card-title {
+    font-size: 1rem;
+    -webkit-line-clamp: 2;
+  }
+
+  .timeline.vertical .card-artist {
+    font-size: 0.85rem;
+    margin-top: 0;
+  }
+
+  .timeline.vertical .slot {
+    flex: none;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 2px 8px;
+  }
+
+  .timeline.vertical .slot-plus {
+    font-size: 1.3rem;
+  }
+
+  .timeline.vertical .slot-marker {
+    writing-mode: horizontal-tb;
+    transform: none;
+    max-height: none;
+    max-width: 100%;
+    padding: 3px 10px;
+  }
+
+  .reveal {
+    gap: 14px;
+    justify-content: center;
+  }
+
+  .reveal .card {
+    width: 180px;
+    min-height: 200px;
+  }
+
+  .reveal .card-year {
+    font-size: 2.8rem;
+  }
+
+  .reveal-info {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .verdict {
+    font-size: 1.25rem;
+  }
+
+  .standings li {
+    padding: 12px;
+    gap: 10px;
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .standings .rank {
+    font-size: 1.4rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;

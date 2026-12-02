@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Card } from '../game/types';
 import { cardHue } from './colors';
 
@@ -55,9 +55,25 @@ function overlapFor(count: number, width: number): number {
   return Math.min(MAX_OVERLAP, Math.max(1, Math.ceil(needed)));
 }
 
+/** Kapealla näytöllä aikajana on pystysuora: vanhin kortti ylhäällä. Raja vastaa styles.css:n mobiilimedia-kyselyä. */
+const VERTICAL_QUERY = '(max-width: 700px)';
+
+function useVertical(): boolean {
+  const [vertical, setVertical] = useState(() => window.matchMedia(VERTICAL_QUERY).matches);
+  useEffect(() => {
+    const query = window.matchMedia(VERTICAL_QUERY);
+    const update = () => setVertical(query.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return vertical;
+}
+
 export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], markers = {}, correctRange }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [overlap, setOverlap] = useState(0);
+  const [fanOverlap, setOverlap] = useState(0);
+  const vertical = useVertical();
+  const overlap = vertical ? 0 : fanOverlap;
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -108,7 +124,7 @@ export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], ma
   return (
     <div
       ref={ref}
-      className={`timeline${overlap > 0 ? ' crowded' : ''}`}
+      className={`timeline${vertical ? ' vertical' : overlap > 0 ? ' crowded' : ''}`}
       style={{ '--overlap': `${overlap}px` } as CSSProperties}
     >
       {cards.map((card, i) => (
