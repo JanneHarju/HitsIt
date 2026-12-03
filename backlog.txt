@@ -19,3 +19,5 @@ x12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
 13. riskianalyysi plagioinnista
 14. reduxi mahdollisesti käyttöön?
 15. paketoida sovellus johonkin monialusta tukeen
+16. sovelluksen julkaisu jonnekkin nettiin tarjolle ja samalla ohjeiden päivitys vastaamaan tätä muutosta.
+17. kieleistys: englanti, suomi
