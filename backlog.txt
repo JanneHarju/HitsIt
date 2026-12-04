@@ -24,3 +24,4 @@ x17. kieleistys: englanti, suomi
 16. sovelluksen julkaisu jonnekkin nettiin tarjolle ja samalla ohjeiden päivitys vastaamaan tätä muutosta.
 18. muokkaa window.confirm käyttämään jotain omaa modaalia nyt tuo hieman rikkoo UXsää
 19. Muuta nimi johonkin muuhun. esimerkiksi HitsIt
+20. puske koodit firman githubiin
