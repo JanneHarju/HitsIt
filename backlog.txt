@@ -9,16 +9,18 @@ x2. generoi valmiita pitempiä soittolistoja valmiiksi josita valitaan randomill
 x3. näytetään haastejärjestys joka pohjautuu pelaaja järjetykseen. seuraava vuorossa oleva on ensimmäinen haastaja jne.
 x4. kortit eivät skaalaudu ja mahdu yhdelle riville nätisti. Kortteja joko pienemmiksi tai jotenkin muuten siten että ne eivät rivittyisi.
 x5. tokenit tästä eteepäin kivinä koska ne näyttää kiviltä ja niitä on kiva heitellä
+x9. initial commit
+x10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
+x12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
+x13. riskianalyysi plagioinnista
+x17. kieleistys: englanti, suomi
+
 6. generoi logo
 7. pääsivulle logo ja nimi
 8. asetukset asetussivulle pois päänäkymästä
-x9. initial commit
-x10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
 11. some integrointi?
-x12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
-x13. riskianalyysi plagioinnista
 14. reduxi mahdollisesti käyttöön?
 15. paketoida sovellus johonkin monialusta tukeen
 16. sovelluksen julkaisu jonnekkin nettiin tarjolle ja samalla ohjeiden päivitys vastaamaan tätä muutosta.
-x17. kieleistys: englanti, suomi
 18. muokkaa window.confirm käyttämään jotain omaa modaalia nyt tuo hieman rikkoo UXsää
+19. Muuta nimi johonkin muuhun. esimerkiksi HitsIt
