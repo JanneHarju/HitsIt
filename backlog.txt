@@ -21,3 +21,4 @@ x13. riskianalyysi plagioinnista
 15. paketoida sovellus johonkin monialusta tukeen
 16. sovelluksen julkaisu jonnekkin nettiin tarjolle ja samalla ohjeiden päivitys vastaamaan tätä muutosta.
 x17. kieleistys: englanti, suomi
+18. muokkaa window.confirm käyttämään jotain omaa modaalia nyt tuo hieman rikkoo UXsää
