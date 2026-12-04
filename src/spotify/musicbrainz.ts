@@ -1,6 +1,6 @@
 import { MIN_YEAR } from '../game/types';
 
-const CACHE_KEY = 'hitser.musicbrainz';
+const CACHE_KEY = 'hitsIt.musicbrainz';
 const MIN_INTERVAL_MS = 1100; // MusicBrainz sallii keskimäärin yhden pyynnön sekunnissa
 
 type YearCache = Record<string, number | null>;

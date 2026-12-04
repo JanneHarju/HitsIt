@@ -33,7 +33,7 @@ class FakeSdkPlayer {
 const devices = [
   { id: 'mac-id', name: 'MacBook', type: 'Computer', is_active: true, is_restricted: false },
   { id: 'speaker-id', name: 'Olohuone', type: 'Speaker', is_active: false, is_restricted: false },
-  { id: BROWSER_ID, name: 'Hitser (selain)', type: 'Computer', is_active: false, is_restricted: false },
+  { id: BROWSER_ID, name: 'HitsIt (selain)', type: 'Computer', is_active: false, is_restricted: false },
   { id: 'sonos-id', name: 'Sonos', type: 'Speaker', is_active: false, is_restricted: true },
 ];
 
@@ -138,7 +138,7 @@ describe('SpotifyPlayer soittolaite', () => {
   it('ohittaa aiemman selainsoittimen, joka näkyy vielä soivana mutta on jo sulkeutunut', async () => {
     playback = {
       is_playing: true,
-      device: { id: 'old-browser-id', name: 'Hitser (selain)', type: 'Computer', is_active: true, is_restricted: false },
+      device: { id: 'old-browser-id', name: 'HitsIt (selain)', type: 'Computer', is_active: true, is_restricted: false },
     };
     const player = await SpotifyPlayer.create(events, null);
     await player.play('spotify:track:1');

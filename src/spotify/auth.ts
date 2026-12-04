@@ -10,8 +10,8 @@ const SCOPES = [
   'playlist-read-collaborative',
 ];
 
-const AUTH_KEY = 'hitser.spotify.auth';
-const PENDING_KEY = 'hitser.spotify.pending';
+const AUTH_KEY = 'hitsIt.spotify.auth';
+const PENDING_KEY = 'hitsIt.spotify.pending';
 const VERIFIER_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
 
 interface StoredAuth {

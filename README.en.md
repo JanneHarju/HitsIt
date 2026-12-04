@@ -1,4 +1,4 @@
-# 🎵 Hitser – guess the release year
+# 🎵 HitsIt – guess the release year
 
 [Suomenkielinen versio](README.md)
 

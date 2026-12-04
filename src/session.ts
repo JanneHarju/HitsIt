@@ -62,9 +62,9 @@ export const DEFAULT_SETTINGS: Settings = {
   extraPlaylists: [],
 };
 
-const SETTINGS_KEY = 'hitser.settings';
-const GAME_KEY = 'hitser.game';
-const OUTPUT_KEY = 'hitser.outputDevice';
+const SETTINGS_KEY = 'hitsIt.settings';
+const GAME_KEY = 'hitsIt.game';
+const OUTPUT_KEY = 'hitsIt.outputDevice';
 
 export function loadSettings(): Settings {
   try {

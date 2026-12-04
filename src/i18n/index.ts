@@ -4,7 +4,7 @@ import { initReactI18next } from 'react-i18next';
 import en from './locales/en';
 import fi from './locales/fi';
 
-export const LANGUAGE_KEY = 'hitser.lang';
+export const LANGUAGE_KEY = 'hitsIt.lang';
 
 const syncDocument = () => {
   if (typeof document === 'undefined') return;

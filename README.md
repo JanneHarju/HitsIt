@@ -1,4 +1,4 @@
-# 🎵 Hitser – arvaa julkaisuvuosi
+# 🎵 HitsIt – arvaa julkaisuvuosi
 
 [English version](README.en.md)
 

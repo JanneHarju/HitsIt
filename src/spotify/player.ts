@@ -47,7 +47,7 @@ interface Output {
   name: string;
 }
 
-const SDK_DEVICE_NAME = 'Hitser (selain)';
+const SDK_DEVICE_NAME = 'HitsIt (selain)';
 const SDK_URL = 'https://sdk.scdn.co/spotify-player.js';
 
 function loadSdk(): Promise<void> {

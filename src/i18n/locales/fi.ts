@@ -1,8 +1,8 @@
 /** Suomenkieliset tekstit ovat avainpuun lähde: en.ts:n pitää vastata tämän rakennetta. */
 const fi = {
   app: {
-    title: 'Hitser – arvaa vuosi',
-    name: 'Hitser',
+    title: 'HitsIt – arvaa vuosi',
+    name: 'HitsIt',
   },
   common: {
     tracks_one: '{{count}} kpl',

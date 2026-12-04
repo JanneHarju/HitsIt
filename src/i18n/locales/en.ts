@@ -4,8 +4,8 @@ type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 
 const en: Shape<typeof fi> = {
   app: {
-    title: 'Hitser – guess the year',
-    name: 'Hitser',
+    title: 'HitsIt – guess the year',
+    name: 'HitsIt',
   },
   common: {
     tracks_one: '{{count}} track',
