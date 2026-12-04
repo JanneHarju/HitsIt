@@ -201,6 +201,12 @@ input[type='checkbox'] {
   margin-bottom: 24px;
 }
 
+.language-switcher {
+  margin-left: auto;
+  display: flex;
+  width: fit-content;
+}
+
 .setup-hero h1 {
   font-size: 3rem;
   letter-spacing: -0.02em;

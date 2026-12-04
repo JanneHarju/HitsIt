@@ -1,6 +1,8 @@
 import { builtinCandidates } from '../game/builtinTracks';
+import i18n from '../i18n';
 import {
   BROWSER_PREFERENCE,
+  deviceLabel,
   findPreferredDevice,
   getDevices,
   getPlaybackState,
@@ -54,7 +56,7 @@ function loadSdk(): Promise<void> {
     window.onSpotifyWebPlaybackSDKReady = () => resolve();
     const script = document.createElement('script');
     script.src = SDK_URL;
-    script.onerror = () => reject(new Error('Spotify-soittimen lataus epäonnistui. Tarkista verkkoyhteys.'));
+    script.onerror = () => reject(new Error(i18n.t('errors.player.sdkLoad')));
     document.head.appendChild(script);
   });
 }
@@ -113,7 +115,7 @@ export class SpotifyPlayer {
     });
 
     const deviceId = await new Promise<string>((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Spotify-soitin ei vastannut. Lataa sivu uudelleen.')), 20_000);
+      const timeout = setTimeout(() => reject(new Error(i18n.t('errors.player.noResponse'))), 20_000);
       player.addListener('ready', ({ device_id }) => {
         clearTimeout(timeout);
         // SDK voi yhdistyä uudelleen uudella laite-id:llä.
@@ -122,13 +124,13 @@ export class SpotifyPlayer {
       });
       player.addListener('initialization_error', ({ message }) => {
         clearTimeout(timeout);
-        reject(new Error(`Selain ei tue Spotify-soitinta: ${message}`));
+        reject(new Error(i18n.t('errors.player.unsupported', { message })));
       });
-      player.addListener('authentication_error', ({ message }) => hub.events.onError(`Spotify-kirjautuminen: ${message}`));
-      player.addListener('account_error', () => hub.events.onError('Spotify Premium -tili vaaditaan kappaleiden soittoon.'));
+      player.addListener('authentication_error', ({ message }) => hub.events.onError(i18n.t('errors.player.auth', { message })));
+      player.addListener('account_error', () => hub.events.onError(i18n.t('errors.player.premium')));
       player.addListener('playback_error', ({ message }) => {
         // SDK valittaa tästä, kun taukoa tai hakua pyydetään ennen ensimmäistä kappaletta. Se ei ole todellinen virhe.
-        if (!/no list was loaded/i.test(message)) hub.events.onError(`Soitto epäonnistui: ${message}`);
+        if (!/no list was loaded/i.test(message)) hub.events.onError(i18n.t('errors.player.playFailed', { message }));
       });
       player.addListener('player_state_changed', (state) => {
         if (!state || !instance || instance.remote) return;
@@ -143,7 +145,7 @@ export class SpotifyPlayer {
       player.connect().then((ok) => {
         if (!ok) {
           clearTimeout(timeout);
-          reject(new Error('Yhteys Spotify-soittimeen epäonnistui.'));
+          reject(new Error(i18n.t('errors.player.connect')));
         }
       });
     });
@@ -176,16 +178,14 @@ export class SpotifyPlayer {
     this.testTimer = undefined;
     let output = await this.findOutput();
     if (!output) {
-      this.events.onError(
-        `Soittolaitetta "${this.preference?.name}" ei löytynyt tai Spotify ei salli sen ohjausta, joten kappale soi selaimessa.`,
-      );
+      this.events.onError(i18n.t('errors.player.deviceFallback', { name: this.preference?.name }));
       output = this.browserOutput();
     }
     try {
       await this.startOn(output, uri);
     } catch (e) {
       if (!isDeviceGone(e) || output.id === this.deviceId) throw e;
-      this.events.onError(`Laite "${output.name}" ei vastannut, joten kappale soi selaimessa.`);
+      this.events.onError(i18n.t('errors.player.deviceNoResponse', { name: output.name }));
       await this.startOn(this.browserOutput(), uri);
     }
     this.hasTrack = true;
@@ -226,7 +226,7 @@ export class SpotifyPlayer {
       const pick = tracks[Math.floor(Math.random() * tracks.length)];
       uri = (await searchTrack(pick.title, pick.artist))?.uri;
     }
-    if (!uri) throw new Error('Testikappaletta ei löytynyt Spotifysta.');
+    if (!uri) throw new Error(i18n.t('errors.player.testTrackMissing'));
     await this.play(uri);
     this.testTimer = setTimeout(() => {
       this.testTimer = undefined;
@@ -242,7 +242,7 @@ export class SpotifyPlayer {
       return;
     }
     const output = await this.findOutput();
-    if (!output) throw new Error(`Soittolaitetta "${preference?.name}" ei löytynyt tai Spotify ei salli sen ohjausta. Käynnistä laite ja päivitä lista.`);
+    if (!output) throw new Error(i18n.t('errors.player.deviceMissing', { name: preference?.name }));
     // Automaattisessa tilassa kappale soi jo löydetyllä laitteella, joten siirtoa ei tarvita.
     if (output.id !== this.outputId && !this.following) await this.transfer(output.id, this.playing);
     this.useOutput(output);
@@ -321,9 +321,7 @@ export class SpotifyPlayer {
       const device = state?.device;
       if (state?.is_playing && device?.id && !this.isStaleBrowser(device)) {
         if (!device.is_restricted) return { id: device.id, name: device.name };
-        this.events.onError(
-          `Laitteella "${device.name}" soi musiikkia, mutta Spotify ei salli sen ohjausta. Kappale soi laitteella ${this.outputName}.`,
-        );
+        this.events.onError(i18n.t('errors.player.deviceRestricted', { device: device.name, output: deviceLabel(this.outputName) }));
       }
     } catch {
       // Jatketaan viimeksi käytetyllä laitteella, jos soiton tilaa ei saatu.

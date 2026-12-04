@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { BASE_LISTS, catalogCandidates } from '../game/catalog';
 import { deckSizeFor, drawCards, mergeCandidates, sampleDeck, shuffle } from '../game/deck';
 import { createGame } from '../game/reducer';
@@ -15,6 +16,7 @@ import {
 import { getMyPlaylists, getPlaylistCandidates, getPlaylistInfo, getProfile, parsePlaylistId, type Profile } from '../spotify/api';
 import { isLoggedIn, logout, redirectUri, startLogin } from '../spotify/auth';
 import { DevicePicker } from './DevicePicker';
+import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 import { useOutputControl, useSpotifyPlayer } from './usePlayer';
 
 interface Props {
@@ -31,6 +33,7 @@ const CLIENT_ID_PATTERN = /^[0-9a-f]{32}$/i;
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }: Props) {
+  const { t } = useTranslation();
   const [settings, setSettings] = useState<Settings>(loadSettings);
   const [loggedIn, setLoggedIn] = useState(isLoggedIn);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -70,7 +73,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
       })
       .catch((e) => {
         if (cancelled) return;
-        setError(`Spotify-tietojen haku epäonnistui: ${errorText(e)}`);
+        setError(t('setup.errors.profile', { error: errorText(e) }));
         if (!isLoggedIn()) setLoggedIn(false);
       });
     return () => {
@@ -108,9 +111,9 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
 
   const addPlaylist = async () => {
     const id = parsePlaylistId(playlistUrl);
-    if (!id) return setError('Soittolistan linkkiä ei tunnistettu. Kopioi linkki Spotifysta (Jaa → Kopioi soittolistan linkki).');
+    if (!id) return setError(t('setup.errors.badPlaylistLink'));
     setError(null);
-    setBusy('Tarkistetaan soittolistaa…');
+    setBusy(t('setup.busy.checkingPlaylist'));
     try {
       const info = await getPlaylistInfo(id);
       update({
@@ -134,10 +137,10 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
 
   const validate = (): string | null => {
     const trimmed = names.map((n) => n.trim());
-    if (trimmed.some((n) => !n)) return 'Anna jokaiselle pelaajalle nimi.';
-    if (new Set(trimmed.map((n) => n.toLowerCase())).size !== trimmed.length) return 'Pelaajien nimien pitää olla erilaisia.';
-    if (spotify && !loggedIn) return 'Yhdistä ensin Spotify tai valitse testitila.';
-    if (settings.baseListIds.length === 0 && !(spotify && selectedPlaylists.length > 0)) return 'Valitse vähintään yksi kappalelähde.';
+    if (trimmed.some((n) => !n)) return t('setup.errors.nameRequired');
+    if (new Set(trimmed.map((n) => n.toLowerCase())).size !== trimmed.length) return t('setup.errors.nameUnique');
+    if (spotify && !loggedIn) return t('setup.errors.needSpotify');
+    if (settings.baseListIds.length === 0 && !(spotify && selectedPlaylists.length > 0)) return t('setup.errors.needSource');
     return null;
   };
 
@@ -150,7 +153,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
       const lists: Candidate[][] = [];
       if (spotify) {
         for (const playlist of selectedPlaylists) {
-          setBusy(`Haetaan soittolistaa "${playlist.name}"…`);
+          setBusy(t('setup.busy.fetchingPlaylist', { name: playlist.name }));
           lists.push(await getPlaylistCandidates(playlist.id));
         }
       }
@@ -161,13 +164,13 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
       // Pakka poimitaan jokaiselle pelille uudelleen niin, että vuodet jakautuvat tasaisesti.
       const deck = sampleDeck(mergeCandidates(lists), deckSizeFor(playerCount, settings.targetCards));
       if (deck.length < playerCount + 10) {
-        throw new Error(`Kappaleita on liian vähän (${deck.length}). Lisää kappalelähteitä tai vähennä pelaajia.`);
+        throw new Error(t('setup.errors.deckTooSmall', { count: deck.length }));
       }
 
-      setBusy('Jaetaan aloituskortit…');
+      setBusy(t('setup.busy.dealing'));
       const resolver = createSessionResolver(settings.mode, settings.checkOriginalYear, true);
       const dealt = await drawCards(deck, resolver, playerCount);
-      if (!dealt) throw new Error('Aloituskorttien jakaminen epäonnistui. Kokeile toista kappalelähdettä.');
+      if (!dealt) throw new Error(t('setup.errors.dealFailed'));
 
       const state = createGame(
         names.map((n) => n.trim()),
@@ -189,30 +192,29 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
   return (
     <div className="setup">
       <header className="setup-hero">
-        <h1>🎵 Hitser</h1>
-        <p>Arvaa kappaleen julkaisuvuosi ja rakenna aikajanasi. Ensimmäinen, jolla on {settings.targetCards} oikein sijoitettua korttia, voittaa.</p>
+        <LanguageSwitcher />
+        <h1>🎵 {t('app.name')}</h1>
+        <p>{t('setup.intro', { count: settings.targetCards })}</p>
       </header>
 
       {resume && (
         <section className="panel resume">
           <div>
-            <strong>Keskeneräinen peli löytyi</strong>
-            <span>
-              {resume.state.players.map((p) => p.name).join(', ')} · kierros {resume.state.round}
-            </span>
+            <strong>{t('setup.resume.title')}</strong>
+            <span>{t('setup.resume.summary', { players: resume.state.players.map((p) => p.name).join(', '), round: resume.state.round })}</span>
           </div>
           <div className="actions">
             <button
               type="button"
               className="primary"
               disabled={resume.mode === 'spotify' && !loggedIn}
-              title={resume.mode === 'spotify' && !loggedIn ? 'Yhdistä Spotify ensin' : undefined}
+              title={resume.mode === 'spotify' && !loggedIn ? t('setup.resume.connectFirst') : undefined}
               onClick={() => onResume(resume)}
             >
-              Jatka peliä
+              {t('setup.resume.continue')}
             </button>
             <button type="button" className="ghost" onClick={onDiscard}>
-              Hylkää
+              {t('setup.resume.discard')}
             </button>
           </div>
         </section>
@@ -228,21 +230,23 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
       )}
 
       <section className="panel">
-        <h2>1. Soitin</h2>
+        <h2>{t('setup.player.heading')}</h2>
         <div className="segmented">
           <button type="button" className={spotify ? 'on' : ''} onClick={() => update({ mode: 'spotify' })}>
-            Spotify
+            {t('setup.player.spotify')}
           </button>
           <button type="button" className={!spotify ? 'on' : ''} onClick={() => update({ mode: 'demo' })}>
-            Testitila (ei ääntä)
+            {t('setup.player.test')}
           </button>
         </div>
 
-        {!spotify && <p className="muted">Testitilassa pelataan pohjalistojen kappaleilla ilman musiikkia – hyödyllinen pelin kokeiluun.</p>}
+        {!spotify && <p className="muted">{t('setup.player.testHelp')}</p>}
 
         {spotify && loggedIn && (
           <div className="row">
-            <span className="ok">✓ Yhdistetty Spotifyyn{profile ? ` (${profile.display_name ?? profile.id})` : ''}</span>
+            <span className="ok">
+              {t('setup.spotify.connected', { profile: profile ? ` (${profile.display_name ?? profile.id})` : '' })}
+            </span>
             <button
               type="button"
               className="ghost"
@@ -253,43 +257,33 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
                 setOwnPlaylists([]);
               }}
             >
-              Kirjaudu ulos
+              {t('setup.spotify.logout')}
             </button>
           </div>
         )}
 
         {spotify && loggedIn && (
           <>
-            <h3>Soittolaite</h3>
+            <h3>{t('setup.device.label')}</h3>
             {playerStatus === 'ready' ? (
               <div className="row">
                 <DevicePicker output={output} />
                 <button type="button" className="secondary" onClick={testSound}>
-                  {playing ? '⏹ Pysäytä testi' : '🔊 Testaa ääni'}
+                  {playing ? t('setup.device.stopTest') : t('setup.device.testSound')}
                 </button>
               </div>
             ) : (
-              <p className="muted">
-                {playerStatus === 'error' ? 'Spotify-soitin ei ole käytettävissä.' : 'Yhdistetään Spotify-soittimeen…'}
-              </p>
+              <p className="muted">{playerStatus === 'error' ? t('setup.device.unavailable') : t('setup.device.connecting')}</p>
             )}
-            <p className="muted">
-              Automaattisessa valinnassa kappaleet jatkuvat laitteella, jolla Spotify soittaa juuri nyt: aloita musiikki haluamallasi
-              kaiuttimella Spotify-sovelluksessa ennen peliä. Jos mikään ei soi, kappale soi selaimessa. Testi soittaa lyhyen pätkän,
-              jotta näet toimiiko ääni.
-            </p>
+            <p className="muted">{t('setup.device.autoHelp')}</p>
             <details className="how-to">
-              <summary>Kaiutin (esim. Sonos) ei toimi?</summary>
+              <summary>{t('setup.device.speakerTrouble')}</summary>
               <ul>
+                <li>{t('setup.device.restricted')}</li>
                 <li>
-                  Spotify antaa ulkopuolisille sovelluksille vain osan laitteista. Jos kaiutin soittaa musiikkia mutta peli ilmoittaa, ettei Spotify salli sen
-                  ohjausta, tai kaiutin on listassa harmaana, ohjausta ei voi ottaa käyttöön.
+                  <Trans i18nKey="setup.device.workaround" components={{ em: <em /> }} />
                 </li>
-                <li>
-                  Valitse silloin <em>Tämä selain</em> ja aseta kaiutin tietokoneen äänilähdöksi (macOS: ohjauskeskus → Ääni → AirPlay-kaiutin). Äänilähtö toimii
-                  kaikilla AirPlay-kaiuttimilla, myös useimmilla Sonos-malleilla.
-                </li>
-                <li>Paina ↻, jos laite on käynnistetty mutta ei näy listassa.</li>
+                <li>{t('setup.device.refreshHint')}</li>
               </ul>
             </details>
           </>
@@ -298,100 +292,103 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
         {spotify && !loggedIn && (
           <>
             <details className="how-to" open={!settings.clientId}>
-              <summary>Näin yhdistät Spotifyn (kerran)</summary>
+              <summary>{t('setup.connect.heading')}</summary>
               <ol>
                 <li>
-                  Avaa{' '}
-                  <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer">
-                    developer.spotify.com/dashboard
-                  </a>{' '}
-                  ja luo sovellus (vaatii Spotify Premiumin).
+                  <Trans
+                    i18nKey="setup.connect.step1"
+                    components={{ a: <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noreferrer" /> }}
+                  />
                 </li>
                 <li>
-                  Lisää <em>Redirect URI</em> täsmälleen: <code>{redirectUri()}</code>
+                  <Trans i18nKey="setup.connect.step2" values={{ uri: redirectUri() }} components={{ em: <em />, code: <code /> }} />
                 </li>
                 <li>
-                  Valitse <em>Web API</em> ja <em>Web Playback SDK</em>, tallenna ja kopioi <em>Client ID</em> alle.
+                  <Trans i18nKey="setup.connect.step3" components={{ em: <em /> }} />
                 </li>
               </ol>
             </details>
             <div className="row">
               <input
                 type="text"
-                placeholder="Spotify Client ID"
+                placeholder={t('setup.connect.clientIdPlaceholder')}
                 value={settings.clientId}
                 onChange={(e) => update({ clientId: e.target.value })}
                 spellCheck={false}
               />
               <button type="button" className="primary" disabled={!clientIdValid} onClick={login}>
-                Yhdistä Spotify
+                {t('setup.connect.button')}
               </button>
             </div>
-            {settings.clientId && !clientIdValid && <p className="muted">Client ID on 32 merkkiä pitkä (0–9, a–f).</p>}
+            {settings.clientId && !clientIdValid && <p className="muted">{t('setup.connect.clientIdFormat')}</p>}
           </>
         )}
       </section>
 
       <section className="panel">
-        <h2>2. Kappaleet</h2>
-        <h3>Pohjalistat</h3>
+        <h2>{t('setup.tracks.heading')}</h2>
+        <h3>{t('setup.tracks.baseLists')}</h3>
         {BASE_LISTS.map((list) => (
           <label key={list.id} className="check">
             <input type="checkbox" checked={settings.baseListIds.includes(list.id)} onChange={() => toggleBaseList(list.id)} />
-            {list.name}
-            <span className="muted"> · {list.tracks.length} kpl</span>
+            {t(`catalog.lists.${list.id}` as 'catalog.lists.mixed')}
+            <span className="muted"> · {t('common.tracks', { count: list.tracks.length })}</span>
           </label>
         ))}
-        <p className="muted">Joka peliin poimitaan pohjalistoista uusi pakka, jossa vuodet jakautuvat tasaisesti.</p>
+        <p className="muted">{t('setup.tracks.baseListsHelp')}</p>
 
         {spotify && loggedIn && (
           <>
-            <h3>Omat soittolistasi</h3>
-            {playlists.length === 0 && <p className="muted">Ei soittolistoja vielä – lisää linkillä alla.</p>}
+            <h3>{t('setup.tracks.myPlaylists')}</h3>
+            {playlists.length === 0 && <p className="muted">{t('setup.tracks.noPlaylists')}</p>}
             <div className="playlist-list">
               {playlists.map((p) => (
                 <label key={p.id} className="check">
                   <input type="checkbox" checked={settings.selectedPlaylistIds.includes(p.id)} onChange={() => togglePlaylist(p.id)} />
                   {p.name}
-                  {p.trackCount !== undefined && <span className="muted"> · {p.trackCount} kpl</span>}
+                  {p.trackCount !== undefined && <span className="muted"> · {t('common.tracks', { count: p.trackCount })}</span>}
                 </label>
               ))}
             </div>
             <div className="row">
               <input
                 type="text"
-                placeholder="Lisää soittolista linkillä"
+                placeholder={t('setup.tracks.addPlaceholder')}
                 value={playlistUrl}
                 onChange={(e) => setPlaylistUrl(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addPlaylist()}
               />
               <button type="button" className="secondary" disabled={!playlistUrl.trim() || !!busy} onClick={addPlaylist}>
-                Lisää
+                {t('setup.tracks.add')}
               </button>
             </div>
-            <p className="muted">
-              Spotify antaa kappaleet vain omista tai yhteiskäyttöisistä soittolistoista. Toisen tekemän listan voit kopioida omaksesi.
-            </p>
+            <p className="muted">{t('setup.tracks.accessHelp')}</p>
             <label className="check">
               <input type="checkbox" checked={settings.checkOriginalYear} onChange={(e) => update({ checkOriginalYear: e.target.checked })} />
-              Tarkista alkuperäinen julkaisuvuosi MusicBrainzista (Spotifyn albumivuosi on usein kokoelman vuosi)
+              {t('setup.tracks.verifyYears')}
             </label>
           </>
         )}
       </section>
 
       <section className="panel">
-        <h2>3. Pelaajat</h2>
+        <h2>{t('setup.players.heading')}</h2>
         <div className="players">
           {names.map((name, i) => (
             <div key={i} className="row">
-              <input type="text" value={name} maxLength={20} onChange={(e) => setName(i, e.target.value)} aria-label={`Pelaaja ${i + 1}`} />
+              <input
+                type="text"
+                value={name}
+                maxLength={20}
+                onChange={(e) => setName(i, e.target.value)}
+                aria-label={t('setup.players.nameLabel', { n: i + 1 })}
+              />
               <button
                 type="button"
                 className="ghost"
                 disabled={names.length <= 2}
                 onClick={() => update({ playerNames: names.filter((_, j) => j !== i) })}
-                aria-label={`Poista ${name}`}
+                aria-label={t('setup.players.remove', { name })}
               >
                 ✕
               </button>
@@ -403,21 +400,21 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
             type="button"
             className="secondary"
             disabled={names.length >= MAX_PLAYERS}
-            onClick={() => update({ playerNames: [...names, `Pelaaja ${names.length + 1}`] })}
+            onClick={() => update({ playerNames: [...names, t('setup.players.defaultName', { n: names.length + 1 })] })}
           >
-            + Lisää pelaaja
+            {t('setup.players.add')}
           </button>
           <button type="button" className="ghost" onClick={() => update({ playerNames: shuffle(names) })}>
-            🔀 Sekoita järjestys
+            {t('setup.players.shuffle')}
           </button>
         </div>
       </section>
 
       <section className="panel">
-        <h2>4. Asetukset</h2>
+        <h2>{t('setup.settings.heading')}</h2>
         <div className="grid-2">
           <label>
-            Kortteja voittoon
+            {t('setup.settings.targetCards')}
             <input
               type="number"
               min={3}
@@ -427,7 +424,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
             />
           </label>
           <label>
-            Aloituskivet
+            {t('setup.settings.startTokens')}
             <input
               type="number"
               min={0}
@@ -439,13 +436,13 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
         </div>
         <label className="check">
           <input type="checkbox" checked={settings.finishRound} onChange={(e) => update({ finishRound: e.target.checked })} />
-          Pelaa kierros loppuun (kaikki saavat yhtä monta vuoroa)
+          {t('setup.settings.finishRound')}
         </label>
       </section>
 
       <div className="actions center">
         <button type="button" className="primary big" disabled={!!busy} onClick={start}>
-          {busy ?? `Aloita peli (~${estimatedTracks} kappaleen pakka)`}
+          {busy ?? t('setup.start', { count: estimatedTracks })}
         </button>
       </div>
     </div>

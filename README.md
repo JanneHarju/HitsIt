@@ -1,5 +1,7 @@
 # 🎵 Hitser – arvaa julkaisuvuosi
 
+[English version](README.en.md)
+
 Tietokoneella pelattava moninpeli, jossa on Hitster-korttipelin ideat. Peliä pelataan yhdellä koneella, jonka kuva jaetaan isolle näytölle. Kappaleet soivat Spotifysta.
 
 Vuorossa oleva pelaaja kuuntelee salaperäisen kappaleen ja valitsee omalta aikajanaltaan paikan, johon sen julkaisuvuosi sopii. Oikein sijoitettu kortti jää aikajanalle. Voittaja on se, jolla on ensimmäisenä 10 korttia (säädettävissä).

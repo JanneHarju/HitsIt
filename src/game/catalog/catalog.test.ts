@@ -13,7 +13,7 @@ describe('pohjalistat', () => {
   });
 
   it('hylkää virheelliset rivit', () => {
-    expect(() => parseTracks('Hey Jude | The Beatles')).toThrow(/rivi 1/);
+    expect(() => parseTracks('Hey Jude | The Beatles')).toThrow(/line 1/);
     expect(() => parseTracks('Hey Jude | The Beatles | 68')).toThrow();
     expect(() => parseTracks('Hey Jude | The Beatles | 1968 | extra')).toThrow();
   });

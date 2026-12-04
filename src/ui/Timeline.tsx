@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Card } from '../game/types';
 import { cardHue } from './colors';
 
@@ -70,6 +71,7 @@ function useVertical(): boolean {
 }
 
 export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], markers = {}, correctRange }: Props) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const [fanOverlap, setOverlap] = useState(0);
   const vertical = useVertical();
@@ -112,7 +114,7 @@ export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], ma
         className={classes.join(' ')}
         style={style}
         disabled={disabled}
-        aria-label={`Aseta kortti paikkaan ${index + 1}`}
+        aria-label={t('timeline.place', { n: index + 1 })}
         aria-pressed={selectedSlot === index}
         onClick={() => onSelect(index)}
       >

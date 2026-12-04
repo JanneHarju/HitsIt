@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import { activePlayer, canChallenge, computeOutcome, gameReducer, type GameState } from '../game/reducer';
 import { validSlotRange } from '../game/rules';
 import type { Player } from '../game/types';
@@ -15,24 +16,25 @@ interface Props {
 }
 
 export function GameScreen({ session, onExit }: Props) {
+  const { t } = useTranslation();
   const game = useGame(session);
   const { state, send } = game;
   const active = activePlayer(state);
   const showBoard = ['placing', 'challenge', 'reveal'].includes(state.phase);
 
   const exit = () => {
-    if (state.phase === 'finished' || window.confirm('Lopetetaanko peli? Keskeneräinen peli menetetään.')) onExit();
+    if (state.phase === 'finished' || window.confirm(t('game.endConfirm'))) onExit();
   };
 
   return (
     <div className="game" style={{ '--c': playerColor(active.id) } as CSSProperties}>
       <header className="topbar">
-        <span className="brand">🎵 Hitser</span>
-        {state.phase !== 'finished' && <span className="round">Kierros {state.round}</span>}
+        <span className="brand">🎵 {t('app.name')}</span>
+        {state.phase !== 'finished' && <span className="round">{t('game.round', { round: state.round })}</span>}
         <span className="spacer" />
         {state.phase !== 'finished' && <RemovePlayer state={state} onRemove={(id) => send({ type: 'REMOVE_PLAYER', playerId: id })} />}
         <button type="button" className="ghost" onClick={exit}>
-          Lopeta peli
+          {t('game.end')}
         </button>
       </header>
 
@@ -40,10 +42,10 @@ export function GameScreen({ session, onExit }: Props) {
         <main className="stage">
           {state.phase === 'ready' && (
             <>
-              <Standings state={state} title="Aloituskortit jaettu" detailed />
+              <Standings state={state} title={t('game.ready.title')} detailed />
               <div className="actions center">
                 <button type="button" className="primary big" onClick={() => send({ type: 'BEGIN_ROUND' })}>
-                  Aloita peli – {active.name} ensin ▶
+                  {t('game.ready.start', { name: active.name })}
                 </button>
               </div>
             </>
@@ -56,14 +58,14 @@ export function GameScreen({ session, onExit }: Props) {
                   <p className="error">{game.drawError}</p>
                   <div className="actions center">
                     <button type="button" className="primary" onClick={game.retryDraw}>
-                      Yritä uudelleen
+                      {t('game.retry')}
                     </button>
                   </div>
                 </>
               ) : (
                 <>
                   <div className="spinner" />
-                  <p>Haetaan kappaletta pelaajalle {active.name}…</p>
+                  <p>{t('game.loading', { name: active.name })}</p>
                 </>
               )}
             </div>
@@ -77,10 +79,10 @@ export function GameScreen({ session, onExit }: Props) {
 
           {state.phase === 'standings' && (
             <>
-              <Standings state={state} title={`Kierros ${state.round} päättyi – tilanne`} showRound={state.round} />
+              <Standings state={state} title={t('game.standingsTitle', { round: state.round })} showRound={state.round} />
               <div className="actions center">
                 <button type="button" className="primary big" onClick={() => send({ type: 'BEGIN_ROUND' })}>
-                  Seuraava kierros – {active.name} aloittaa ▶
+                  {t('game.nextRound', { name: active.name })}
                 </button>
               </div>
             </>
@@ -97,19 +99,18 @@ export function GameScreen({ session, onExit }: Props) {
 type GameApi = ReturnType<typeof useGame>;
 
 function RemovePlayer({ state, onRemove }: { state: GameState; onRemove: (playerId: number) => void }) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLDetailsElement>(null);
   const remove = (player: Player) => {
     if (ref.current) ref.current.open = false;
     const last = state.players.length === 2;
-    const message = last
-      ? `Poistetaanko ${player.name}? Peli päättyy ja toinen pelaaja voittaa.`
-      : `Poistetaanko ${player.name} pelistä? Hänen korttinsa ja kivensä poistuvat.`;
+    const message = last ? t('game.removeConfirmEnds', { name: player.name }) : t('game.removeConfirm', { name: player.name });
     if (window.confirm(message)) onRemove(player.id);
   };
 
   return (
     <details className="remove-player" ref={ref}>
-      <summary>Poista pelaaja</summary>
+      <summary>{t('game.removePlayer')}</summary>
       <ul>
         {state.players.map((p) => (
           <li key={p.id}>
@@ -125,13 +126,14 @@ function RemovePlayer({ state, onRemove }: { state: GameState; onRemove: (player
 }
 
 function Notice({ game }: { game: GameApi }) {
+  const { t } = useTranslation();
   if (!game.notice) return null;
   return (
     <div className="notice" role="alert">
       <span>{game.notice}</span>
       {game.state.phase === 'placing' && (
         <button type="button" className="secondary" onClick={() => game.dispatch({ type: 'REDRAW' })}>
-          Hae uusi kappale
+          {t('game.fetchNew')}
         </button>
       )}
       <button type="button" className="ghost" onClick={game.dismissNotice}>
@@ -142,19 +144,21 @@ function Notice({ game }: { game: GameApi }) {
 }
 
 function TurnHeader({ state }: { state: GameState }) {
+  const { t } = useTranslation();
   const active = activePlayer(state);
   return (
     <div className="turn-header">
       <span className="turn-name">{active.name}</span>
       <span className="turn-sub">
-        {state.phase === 'challenge' ? 'on lukinnut valintansa' : 'vuorossa'} · {active.timeline.length}/{state.settings.targetCards} korttia ·{' '}
-        {active.tokens} 🪙
+        {state.phase === 'challenge' ? t('game.turn.locked') : t('game.turn.active')} ·{' '}
+        {t('game.turn.stats', { cards: active.timeline.length, target: state.settings.targetCards, tokens: active.tokens })}
       </span>
     </div>
   );
 }
 
 function TurnView({ game }: { game: GameApi }) {
+  const { t } = useTranslation();
   const { state, dispatch, send } = game;
   const active = activePlayer(state);
   const turn = state.turn!;
@@ -211,7 +215,7 @@ function TurnView({ game }: { game: GameApi }) {
 
       {!challenging ? (
         <>
-          <p className="hint">Valitse aikajanalta paikka, johon kappale kuuluu (← → ja Enter toimivat myös).</p>
+          <p className="hint">{t('game.hint')}</p>
           <Timeline
             cards={active.timeline}
             selectedSlot={turn.slot}
@@ -220,25 +224,22 @@ function TurnView({ game }: { game: GameApi }) {
           />
           <div className="actions">
             <button type="button" className="primary big" disabled={turn.slot === null} onClick={() => dispatch({ type: 'LOCK_SLOT' })}>
-              Lukitse valinta
+              {t('game.lock')}
             </button>
             <button
               type="button"
               className="secondary"
               disabled={active.tokens < 1}
               onClick={() => send({ type: 'SKIP_CARD' })}
-              title="Maksaa yhden kiven ja hakee uuden kappaleen"
+              title={t('game.skipTitle')}
             >
-              Ohita kappale (−1 🪙)
+              {t('game.skip')}
             </button>
           </div>
         </>
       ) : (
         <>
-          <p className="hint">
-            Muut voivat haastaa käyttämällä kiven: valitse haastaja ja sitten eri paikka. Jos {active.name} on väärässä,
-            kortin saa haastejärjestyksessä ensimmäinen oikein haastanut.
-          </p>
+          <p className="hint">{t('game.challengeHelp', { name: active.name })}</p>
           <div className="challengers">
             {challengers.map((p) => {
               const existing = turn.challenges.find((c) => c.playerId === p.id);
@@ -253,7 +254,7 @@ function TurnView({ game }: { game: GameApi }) {
                     setPicking(existing ? null : picking === p.id ? null : p.id);
                   }}
                 >
-                  <span className="order">{orderOf(p.id)}.</span> {p.name} · {p.tokens} 🪙 {existing ? '· haastaa (peru)' : picking === p.id ? '· valitse paikka' : ''}
+                  <span className="order">{orderOf(p.id)}.</span> {p.name} · {p.tokens} 🪙 {existing ? t('game.challenger.challenging') : picking === p.id ? t('game.challenger.pickSpot') : ''}
                 </button>
               );
             })}
@@ -270,10 +271,10 @@ function TurnView({ game }: { game: GameApi }) {
           />
           <div className="actions">
             <button type="button" className="primary big" onClick={() => dispatch({ type: 'REVEAL' })}>
-              {turn.challenges.length ? 'Paljasta vastaus' : 'Ei haastajia – paljasta vastaus'}
+              {turn.challenges.length ? t('game.reveal') : t('game.revealNoChallenge')}
             </button>
             <button type="button" className="secondary" onClick={() => dispatch({ type: 'UNLOCK_SLOT' })}>
-              ← Peru lukitus
+              {t('game.unlock')}
             </button>
           </div>
         </>
@@ -283,16 +284,17 @@ function TurnView({ game }: { game: GameApi }) {
 }
 
 function YearEditor({ game }: { game: GameApi }) {
+  const { t } = useTranslation();
   const turn = game.state.turn!;
   const [text, setText] = useState(String(turn.yearOverride ?? turn.card.year));
   return (
     <details className="year-fix">
-      <summary>Vuosi väärin? Korjaa</summary>
+      <summary>{t('game.fixYear.toggle')}</summary>
       <input
         type="text"
         inputMode="numeric"
         value={text}
-        aria-label="Julkaisuvuosi"
+        aria-label={t('game.fixYear.label')}
         onChange={(e) => {
           setText(e.target.value);
           if (/^\d{4}$/.test(e.target.value)) game.dispatch({ type: 'SET_YEAR', year: Number(e.target.value) });
@@ -306,13 +308,14 @@ function YearEditor({ game }: { game: GameApi }) {
           game.dispatch({ type: 'SET_YEAR', year: undefined });
         }}
       >
-        Palauta
+        {t('game.fixYear.reset')}
       </button>
     </details>
   );
 }
 
 function RevealView({ game }: { game: GameApi }) {
+  const { t } = useTranslation();
   const { state, dispatch, send } = game;
   const active = activePlayer(state);
   const turn = state.turn!;
@@ -321,20 +324,20 @@ function RevealView({ game }: { game: GameApi }) {
   const card = { ...turn.card, year: outcome.year };
 
   const markers: Record<number, SlotMarker[]> = {
-    [turn.slot!]: [{ label: `${active.name} ${outcome.activeCorrect ? '✓' : '✗'}`, color: playerColor(active.id) }],
+    [turn.slot!]: [{ label: t(outcome.activeCorrect ? 'game.marker.correct' : 'game.marker.wrong', { name: active.name }), color: playerColor(active.id) }],
   };
   for (const c of outcome.challengeResults) {
     const name = state.players.find((p) => p.id === c.playerId)!.name;
-    (markers[c.slot] ??= []).push({ label: `${name} ${c.correct ? '✓' : '✗'}`, color: playerColor(c.playerId) });
+    (markers[c.slot] ??= []).push({ label: t(c.correct ? 'game.marker.correct' : 'game.marker.wrong', { name }), color: playerColor(c.playerId) });
   }
 
   const preview = gameReducer(state, { type: 'ADVANCE' });
   const nextLabel =
     preview.phase === 'finished'
-      ? 'Näytä lopputulos ▶'
+      ? t('game.next.finalResult')
       : preview.phase === 'standings'
-        ? `Kierros ${state.round} valmis – näytä tilanne ▶`
-        : `Seuraava pelaaja: ${preview.players[preview.turnIndex].name} ▶`;
+        ? t('game.next.roundDone', { round: state.round })
+        : t('game.next.player', { name: preview.players[preview.turnIndex].name });
 
   return (
     <>
@@ -343,25 +346,25 @@ function RevealView({ game }: { game: GameApi }) {
         <div className="reveal-info">
           <div className={`verdict ${winner ? (outcome.activeCorrect ? 'ok' : 'stolen') : 'miss'}`}>
             {outcome.activeCorrect
-              ? `Oikein! ${active.name} saa kortin.`
+              ? t('game.outcome.correct', { name: active.name })
               : winner
-                ? `${active.name} oli väärässä – ${winner.name} haastoi oikein ja saa kortin!`
-                : `${active.name} oli väärässä. Kortti ei mene kenellekään.`}
+                ? t('game.outcome.stolen', { active: active.name, winner: winner.name })
+                : t('game.outcome.nobody', { name: active.name })}
           </div>
           {turn.card.spotifyYear && (
-            <p className="note">Alkuperäinen julkaisuvuosi {turn.card.year} (Spotifyn albumi: {turn.card.spotifyYear}).</p>
+            <p className="note">{t('game.originalYear', { year: turn.card.year, spotifyYear: turn.card.spotifyYear })}</p>
           )}
           <div className="guesses">
             <label>
               <input type="checkbox" checked={turn.titleOk} onChange={() => dispatch({ type: 'TOGGLE_GUESS', field: 'title' })} />
-              Kappaleen nimi oikein
+              {t('game.bonus.title')}
             </label>
             <label>
               <input type="checkbox" checked={turn.artistOk} onChange={() => dispatch({ type: 'TOGGLE_GUESS', field: 'artist' })} />
-              Esittäjä oikein
+              {t('game.bonus.artist')}
             </label>
             <span className={`bonus${outcome.tokenEarned ? ' on' : ''}`}>
-              {outcome.tokenEarned ? `+1 🪙 ${active.name}lle` : 'Molemmat oikein → +1 🪙'}
+              {outcome.tokenEarned ? t('game.bonus.single', { name: active.name }) : t('game.bonus.both')}
             </span>
           </div>
           <YearEditor game={game} />
@@ -380,17 +383,18 @@ function RevealView({ game }: { game: GameApi }) {
 }
 
 function FinishedView({ state, onExit }: { state: GameState; onExit: () => void }) {
+  const { t } = useTranslation();
   const names = state.players.filter((p) => state.winners.includes(p.id)).map((p) => p.name);
   return (
     <>
       <div className="winner-banner">
         <div className="trophy">🏆</div>
-        <h1>{names.length > 1 ? `Tasapeli: ${names.join(' & ')}` : `${names[0]} voitti!`}</h1>
+        <h1>{names.length > 1 ? t('game.win.tie', { names: names.join(' & ') }) : t('game.win.single', { name: names[0] })}</h1>
       </div>
-      <Standings state={state} title="Lopputulos" detailed />
+      <Standings state={state} title={t('game.finalResult')} detailed />
       <div className="actions center">
         <button type="button" className="primary big" onClick={onExit}>
-          Uusi peli
+          {t('game.newGame')}
         </button>
       </div>
     </>

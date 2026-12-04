@@ -19,7 +19,7 @@ export function parseTracks(text: string): Candidate[] {
     if (!line || line.startsWith('#')) return;
     const [title, artist, yearText, ...rest] = line.split(' | ');
     if (!title || !artist || !/^\d{4}$/.test(yearText ?? '') || rest.length > 0) {
-      throw new Error(`Virheellinen kappalerivi ${index + 1}: "${line}"`);
+      throw new Error(`Invalid track line ${index + 1}: "${line}"`);
     }
     tracks.push({ key: candidateKey(title, artist), title, artist, year: Number(yearText) });
   });
@@ -27,8 +27,8 @@ export function parseTracks(text: string): Candidate[] {
 }
 
 export interface BaseList {
+  /** Listan nimi haetaan käännöksistä avaimella catalog.lists.<id>. */
   id: string;
-  name: string;
   tracks: Candidate[];
 }
 
@@ -48,16 +48,16 @@ const english = [enRock, enPop, enDance, enHiphop];
 
 /** Pohjalistat voivat sisältää samoja kappaleita; päällekkäisyydet poistetaan, kun listoja yhdistetään. */
 export const BASE_LISTS: readonly BaseList[] = [
-  { id: 'mixed', name: 'Sekalainen (suomi, englanti ja muut kielet)', tracks: mergeCandidates([...finnish, ...english, other, builtinCandidates()]) },
-  { id: 'fi', name: 'Suomalainen musiikki', tracks: mergeCandidates(finnish) },
-  { id: 'en', name: 'Englanninkielinen musiikki', tracks: mergeCandidates(english) },
-  { id: 'other', name: 'Muut kielet (ruotsi, saksa, espanja, ranska, italia…)', tracks: other },
-  { id: 'rock', name: 'Rock ja metalli', tracks: mergeCandidates([fiRock, enRock]) },
-  { id: 'pop', name: 'Pop, soul ja kantri', tracks: mergeCandidates([fiPop, enPop]) },
-  { id: 'dance', name: 'Disco, tanssi ja elektroninen', tracks: enDance },
-  { id: 'hiphop', name: 'Hip hop ja R&B', tracks: mergeCandidates([fiHiphop, enHiphop]) },
-  { id: 'iskelma', name: 'Iskelmä ja tango', tracks: fiIskelma },
-  { id: 'classic', name: 'Klassikot (alkuperäinen hittilista, vuodet tarkistettu)', tracks: builtinCandidates() },
+  { id: 'mixed', tracks: mergeCandidates([...finnish, ...english, other, builtinCandidates()]) },
+  { id: 'fi', tracks: mergeCandidates(finnish) },
+  { id: 'en', tracks: mergeCandidates(english) },
+  { id: 'other', tracks: other },
+  { id: 'rock', tracks: mergeCandidates([fiRock, enRock]) },
+  { id: 'pop', tracks: mergeCandidates([fiPop, enPop]) },
+  { id: 'dance', tracks: enDance },
+  { id: 'hiphop', tracks: mergeCandidates([fiHiphop, enHiphop]) },
+  { id: 'iskelma', tracks: fiIskelma },
+  { id: 'classic', tracks: builtinCandidates() },
 ];
 
 /** Valittujen pohjalistojen kappaleet ilman päällekkäisyyksiä. Tuntemattomat tunnisteet ohitetaan. */

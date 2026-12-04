@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { deviceLabel } from '../spotify/api';
 import { progressAt, type Progress } from '../spotify/player';
 import { DevicePicker } from './DevicePicker';
 import type { OutputControl, PlayerStatus } from './usePlayer';
@@ -20,6 +22,7 @@ const formatTime = (ms: number) => {
 
 /** Kappaleen etenemispalkki ja ajat. Se on vain näyttö, eikä sitä voi kelata. */
 function ProgressBar({ progress }: { progress: Progress }) {
+  const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     setNow(Date.now());
@@ -38,7 +41,7 @@ function ProgressBar({ progress }: { progress: Progress }) {
       <div
         className="np-progress"
         role="progressbar"
-        aria-label="Kappaleen eteneminen"
+        aria-label={t('player.progress')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(ratio * 100)}
@@ -55,16 +58,19 @@ function ProgressBar({ progress }: { progress: Progress }) {
 
 /** Kappaleen tietoja ei näytetä: vain soiton tila ja hallintanapit. */
 export function NowPlaying({ status, playing, progress, output, onToggle, onRestart, onVolume }: Props) {
+  const { t } = useTranslation();
   const label =
     status === 'off'
-      ? 'Testitila – ääntä ei soi'
+      ? t('player.testMode')
       : status === 'connecting'
-        ? 'Yhdistetään Spotify-soittimeen…'
+        ? t('player.connecting')
         : status === 'error'
-          ? 'Soitin ei ole käytettävissä'
+          ? t('player.unavailable')
           : playing
-            ? `Kappale soi${output.name ? `: ${output.name}` : ''}`
-            : 'Tauolla';
+            ? output.name
+              ? t('player.playingOn', { name: deviceLabel(output.name) })
+              : t('player.playing')
+            : t('player.paused');
 
   return (
     <div className="now-playing">
@@ -83,10 +89,10 @@ export function NowPlaying({ status, playing, progress, output, onToggle, onRest
         {status === 'ready' && progress && <ProgressBar progress={progress} />}
         {status === 'ready' && (
           <div className="np-controls">
-            <button type="button" className="icon-btn" onClick={onToggle} title="Tauko / jatka">
+            <button type="button" className="icon-btn" onClick={onToggle} title={t('player.togglePause')}>
               {playing ? '⏸' : '▶'}
             </button>
-            <button type="button" className="icon-btn" onClick={onRestart} title="Soita alusta">
+            <button type="button" className="icon-btn" onClick={onRestart} title={t('player.restart')}>
               ↺
             </button>
             <input
@@ -94,7 +100,7 @@ export function NowPlaying({ status, playing, progress, output, onToggle, onRest
               min={0}
               max={100}
               defaultValue={80}
-              aria-label="Äänenvoimakkuus"
+              aria-label={t('player.volume')}
               onChange={(e) => onVolume(Number(e.target.value) / 100)}
             />
           </div>

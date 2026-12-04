@@ -16,8 +16,8 @@ x9. initial commit
 x10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
 11. some integrointi?
 x12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
-13. riskianalyysi plagioinnista
+x13. riskianalyysi plagioinnista
 14. reduxi mahdollisesti käyttöön?
 15. paketoida sovellus johonkin monialusta tukeen
 16. sovelluksen julkaisu jonnekkin nettiin tarjolle ja samalla ohjeiden päivitys vastaamaan tätä muutosta.
-17. kieleistys: englanti, suomi
+x17. kieleistys: englanti, suomi

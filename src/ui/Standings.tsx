@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { GameState } from '../game/reducer';
 import type { Player } from '../game/types';
 import { playerColor } from './colors';
@@ -11,10 +12,11 @@ function ranked(players: Player[]): Player[] {
 
 /** Pieni tilannetaulu pelinäkymän reunassa. */
 export function Scoreboard({ state }: { state: GameState }) {
+  const { t } = useTranslation();
   const active = state.phase === 'finished' ? -1 : state.players[state.turnIndex].id;
   return (
     <aside className="scoreboard">
-      <h3>Tilanne</h3>
+      <h3>{t('standings.title')}</h3>
       <ul>
         {state.players.map((p) => (
           <li key={p.id} className={p.id === active ? 'active' : ''} style={{ '--c': playerColor(p.id) } as CSSProperties}>
@@ -23,7 +25,7 @@ export function Scoreboard({ state }: { state: GameState }) {
             <span className="count">
               {p.timeline.length}/{state.settings.targetCards}
             </span>
-            <span className="tokens" title="Kivet">
+            <span className="tokens" title={t('standings.tokens')}>
               {tokens(p.tokens)}
             </span>
           </li>
@@ -44,6 +46,7 @@ interface StandingsProps {
 
 /** Koko tilannenäkymä: sijoitukset, edistyminen, kivet ja pelaajien aikajanat. */
 export function Standings({ state, title, showRound, detailed }: StandingsProps) {
+  const { t } = useTranslation();
   const target = state.settings.targetCards;
   const winners = new Set(state.winners);
 
@@ -61,7 +64,7 @@ export function Standings({ state, title, showRound, detailed }: StandingsProps)
                 <div className="who-head">
                   <span className="name">{p.name}</span>
                   <span className="count">
-                    {p.timeline.length} / {target} korttia
+                    {t('standings.cards', { current: p.timeline.length, target })}
                   </span>
                   <span className="tokens">{tokens(p.tokens)}</span>
                 </div>
@@ -78,11 +81,11 @@ export function Standings({ state, title, showRound, detailed }: StandingsProps)
               </div>
               {result && (
                 <div className={`last ${result.activeCorrect ? 'ok' : winner ? 'stolen' : 'miss'}`}>
-                  <strong>{result.activeCorrect ? '✓ Oikein' : winner ? `✗ ${winner.name} varasti` : '✗ Väärin'}</strong>
+                  <strong>{result.activeCorrect ? t('standings.correct') : winner ? t('standings.stolen', { name: winner.name }) : t('standings.wrong')}</strong>
                   <span>
                     {result.card.title} ({result.card.year})
                   </span>
-                  {result.tokenEarned && <span>+🪙 nimi ja esittäjä</span>}
+                  {result.tokenEarned && <span>{t('standings.bonus')}</span>}
                 </div>
               )}
             </li>

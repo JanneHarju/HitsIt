@@ -1,6 +1,7 @@
 import { candidateKey, normalizeText } from '../game/deck';
 import type { SearchHit } from '../game/resolver';
 import type { Candidate } from '../game/types';
+import i18n from '../i18n';
 import { getAccessToken } from './auth';
 
 const API = 'https://api.spotify.com/v1';
@@ -34,7 +35,7 @@ export async function spotifyFetch<T = unknown>(path: string, init: RequestInit 
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new SpotifyApiError(body?.error?.message ?? `Spotify-pyyntö epäonnistui (${response.status})`, response.status);
+    throw new SpotifyApiError(body?.error?.message ?? i18n.t('errors.api.requestFailed', { status: response.status }), response.status);
   }
   if (response.status === 204) return undefined as T;
   const text = await response.text();
@@ -68,6 +69,9 @@ export interface PlaybackState {
 export const BROWSER_PREFERENCE: DevicePreference = { name: 'Tämä selain', type: 'Browser' };
 
 export const isBrowserPreference = (p: DevicePreference): boolean => p.type === BROWSER_PREFERENCE.type;
+
+/** BROWSER_PREFERENCE.name on tallennettu tunniste, joten näytettävä nimi käännetään vasta esityshetkellä. */
+export const deviceLabel = (name: string): string => (name === BROWSER_PREFERENCE.name ? i18n.t('common.thisBrowser') : name);
 
 export async function getDevices(): Promise<SpotifyDevice[]> {
   const response = await spotifyFetch<{ devices?: SpotifyDevice[] }>('/me/player/devices');
@@ -155,9 +159,7 @@ export async function getPlaylistInfo(id: string): Promise<PlaylistInfo> {
 
 function playlistError(e: unknown): Error {
   if (e instanceof SpotifyApiError && (e.status === 403 || e.status === 404)) {
-    return new Error(
-      'Soittolistaa ei voi lukea. Spotify antaa kappaleet vain omista tai yhteiskäyttöisistä soittolistoista – kopioi soittolista omaan kirjastoosi ja yritä uudelleen.',
-    );
+    return new Error(i18n.t('errors.api.playlistUnreadable'));
   }
   return e instanceof Error ? e : new Error(String(e));
 }

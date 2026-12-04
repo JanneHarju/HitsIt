@@ -1,4 +1,5 @@
-import { BROWSER_PREFERENCE, isBrowserPreference, isSameDevice, isUsableDevice } from '../spotify/api';
+import { useTranslation } from 'react-i18next';
+import { BROWSER_PREFERENCE, deviceLabel, isBrowserPreference, isSameDevice, isUsableDevice } from '../spotify/api';
 import type { OutputControl } from './usePlayer';
 
 const AUTO_VALUE = '';
@@ -6,6 +7,7 @@ const deviceValue = (d: { name: string; type: string }) => `${d.type}::${d.name}
 
 /** Soittolaitteen valinta ja laitelistan päivitys. */
 export function DevicePicker({ output }: { output: OutputControl }) {
+  const { t } = useTranslation();
   const { devices, preference, refresh, select } = output;
   const missing = preference !== null && !isBrowserPreference(preference) && !devices.some((d) => isSameDevice(d, preference));
   const choose = (value: string) => {
@@ -18,21 +20,21 @@ export function DevicePicker({ output }: { output: OutputControl }) {
     <>
       <select
         className="device-select"
-        aria-label="Soittolaite"
+        aria-label={t('device.label')}
         value={preference ? deviceValue(preference) : AUTO_VALUE}
         onChange={(e) => select(choose(e.target.value))}
       >
-        <option value={AUTO_VALUE}>Automaattinen (jatka siellä missä soi)</option>
-        <option value={deviceValue(BROWSER_PREFERENCE)}>{BROWSER_PREFERENCE.name}</option>
-        {missing && preference && <option value={deviceValue(preference)}>{preference.name} (ei löydy)</option>}
+        <option value={AUTO_VALUE}>{t('device.auto')}</option>
+        <option value={deviceValue(BROWSER_PREFERENCE)}>{t('common.thisBrowser')}</option>
+        {missing && preference && <option value={deviceValue(preference)}>{t('device.missing', { name: preference.name })}</option>}
         {devices.map((d) => (
           <option key={deviceValue(d)} value={deviceValue(d)} disabled={!isUsableDevice(d)}>
-            {d.name}
-            {!isUsableDevice(d) && ' (Spotify ei salli ohjausta)'}
+            {deviceLabel(d.name)}
+            {!isUsableDevice(d) && ` ${t('device.restricted')}`}
           </option>
         ))}
       </select>
-      <button type="button" className="icon-btn small" onClick={refresh} title="Päivitä laitelista">
+      <button type="button" className="icon-btn small" onClick={refresh} title={t('device.refresh')}>
         ↻
       </button>
     </>

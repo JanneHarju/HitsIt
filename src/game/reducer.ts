@@ -188,6 +188,14 @@ function removePlayer(state: GameState, playerId: number): GameState {
   return { ...next, phase: 'standings', turnIndex: 0 };
 }
 
+// TEMP: poistettava
+const TEMP_TEST_CARDS = [1965, 1972, 1978, 1983, 1987, 1991, 1996, 2001, 2008, 2015].map((year, i) => ({
+  key: `temp-${i}`,
+  title: i % 2 ? 'Pitkä kappaleen nimi joka rivittyy' : 'Hit Song',
+  artist: i % 3 ? 'Esittäjä Nimi' : 'The Very Long Band Name',
+  year,
+}));
+
 export function createGame(
   names: string[],
   settings: GameSettings,
@@ -201,7 +209,7 @@ export function createGame(
       id,
       name: name.trim(),
       tokens: settings.startTokens,
-      timeline: [startCards[id]],
+      timeline: id === 0 ? TEMP_TEST_CARDS : [startCards[id]], // TEMP
     })),
     deck,
     phase: 'ready',

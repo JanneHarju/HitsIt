@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { drawCard } from '../game/deck';
 import { gameReducer, type Action } from '../game/reducer';
 import { createSessionResolver, saveSession, type Session } from '../session';
@@ -6,6 +7,7 @@ import { errorMessage as message, useOutputControl, useSpotifyPlayer } from './u
 
 /** Yhdistää pelilogiikan (reducer), kappaleiden haun ja Spotify-soiton. */
 export function useGame(session: Session) {
+  const { t } = useTranslation();
   const [state, dispatch] = useReducer(gameReducer, session.state);
   const resolver = useMemo(
     () => createSessionResolver(session.mode, session.checkOriginalYear),
@@ -41,7 +43,7 @@ export function useGame(session: Session) {
     if (state.phase !== 'placing' || !card?.uri || !player || playedKey.current === card.key) return;
     playedKey.current = card.key;
     setNotice(null);
-    player.play(card.uri).catch((e) => setNotice(`Kappaleen soitto epäonnistui: ${message(e)}`));
+    player.play(card.uri).catch((e) => setNotice(t('errors.useGame.playFailed', { message: message(e) })));
   }, [state.phase, card, player]);
 
   // Seuraava kappale haetaan taustalla valmiiksi, jotta vuoronvaihto on nopea.

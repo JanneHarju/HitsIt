@@ -1,3 +1,5 @@
+import i18n from '../i18n';
+
 const SCOPES = [
   'streaming',
   'user-read-email',
@@ -87,7 +89,7 @@ async function requestToken(body: Record<string, string>): Promise<TokenResponse
   });
   if (!response.ok) {
     const detail = await response.json().catch(() => ({}));
-    throw new Error(detail.error_description ?? detail.error ?? `Spotify-kirjautuminen epäonnistui (${response.status})`);
+    throw new Error(detail.error_description ?? detail.error ?? i18n.t('errors.auth.exchangeFailed', { status: response.status }));
   }
   return response.json();
 }
@@ -113,8 +115,8 @@ export async function completeLoginFromUrl(): Promise<{ error?: string } | null>
   const pending = JSON.parse(sessionStorage.getItem(PENDING_KEY) ?? 'null');
   sessionStorage.removeItem(PENDING_KEY);
 
-  if (error) return { error: error === 'access_denied' ? 'Kirjautuminen peruttiin.' : `Spotify palautti virheen: ${error}` };
-  if (!pending || pending.state !== params.get('state')) return { error: 'Kirjautumisen tila ei täsmännyt. Yritä uudelleen.' };
+  if (error) return { error: error === 'access_denied' ? i18n.t('errors.auth.cancelled') : i18n.t('errors.auth.providerError', { error }) };
+  if (!pending || pending.state !== params.get('state')) return { error: i18n.t('errors.auth.stateMismatch') };
 
   try {
     const tokens = await requestToken({
@@ -151,7 +153,7 @@ async function refresh(auth: StoredAuth): Promise<string> {
 /** Palauttaa voimassa olevan tokenin ja uusii sen tarvittaessa. */
 export async function getAccessToken(forceRefresh = false): Promise<string> {
   const auth = readAuth();
-  if (!auth) throw new Error('Et ole kirjautunut Spotifyyn.');
+  if (!auth) throw new Error(i18n.t('errors.auth.notSignedIn'));
   if (!forceRefresh && auth.expiresAt - Date.now() > 60_000) return auth.accessToken;
   refreshing ??= refresh(auth).finally(() => (refreshing = null));
   return refreshing;

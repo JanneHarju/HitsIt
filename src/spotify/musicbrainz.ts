@@ -57,7 +57,7 @@ async function fetchYear(isrc: string): Promise<number | null> {
     if (!response.ok) throw new Error(`MusicBrainz ${response.status}`);
     return parseFirstYear(await response.json());
   }
-  throw new Error('MusicBrainz on varattu');
+  throw new Error('MusicBrainz is busy');
 }
 
 /** Hakee alkuperäisen julkaisuvuoden MusicBrainzista. Pyynnöt jonotetaan ja tulokset muistetaan. */

@@ -1,6 +1,7 @@
 import type { CardResolver } from './game/deck';
 import { STATE_VERSION, type GameState } from './game/reducer';
 import { createCardResolver } from './game/resolver';
+import i18n from './i18n';
 import { firstReleaseYear } from './spotify/musicbrainz';
 import { searchTrack, type DevicePreference } from './spotify/api';
 
@@ -46,10 +47,12 @@ export interface Settings {
   extraPlaylists: PlaylistRef[];
 }
 
+export const defaultPlayerNames = (): string[] => [1, 2].map((n) => i18n.t('setup.players.defaultName', { n }));
+
 export const DEFAULT_SETTINGS: Settings = {
   clientId: '',
   mode: 'spotify',
-  playerNames: ['Pelaaja 1', 'Pelaaja 2'],
+  playerNames: defaultPlayerNames(),
   targetCards: 10,
   startTokens: 2,
   finishRound: true,
@@ -68,9 +71,9 @@ export function loadSettings(): Settings {
     const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
     // Aiempi "sisäänrakennettu lista" -valinta korvautui pohjalistojen valinnalla.
     if (stored.baseListIds === undefined && stored.useBuiltin === false) stored.baseListIds = [];
-    return { ...DEFAULT_SETTINGS, ...stored };
+    return { ...DEFAULT_SETTINGS, playerNames: defaultPlayerNames(), ...stored };
   } catch {
-    return DEFAULT_SETTINGS;
+    return { ...DEFAULT_SETTINGS, playerNames: defaultPlayerNames() };
   }
 }
 
