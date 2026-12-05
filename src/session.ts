@@ -86,6 +86,17 @@ export function saveSettings(settings: Settings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
+/** True when player/Spotify setup still needs attention before starting a game. */
+export function needsInitialSettings(
+  settings: Settings,
+  loggedIn: boolean,
+  authError?: string,
+): boolean {
+  if (authError) return true;
+  if (settings.mode === "spotify") return !settings.clientId.trim() || !loggedIn;
+  return false;
+}
+
 // Playback device is a machine-specific choice, so it is stored separately from game settings.
 export function loadOutputDevice(): DevicePreference | null {
   try {

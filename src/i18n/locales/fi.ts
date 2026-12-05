@@ -14,6 +14,7 @@ const fi = {
     cancel: "Peruuta",
   },
   setup: {
+    openSettings: "Asetukset",
     intro_one:
       "Arvaa kappaleen julkaisuvuosi ja rakenna aikajanasi. Ensimmäinen, jolla on {{count}} oikein sijoitettua korttia, voittaa.",
     intro_other:
@@ -26,7 +27,7 @@ const fi = {
       discard: "Hylkää",
     },
     player: {
-      heading: "1. Soitin",
+      heading: "Soitin",
       spotify: "Spotify",
       test: "Testitila (ei ääntä)",
       testHelp:
@@ -60,10 +61,12 @@ const fi = {
         "Valitse <em>Web API</em> ja <em>Web Playback SDK</em>, tallenna ja kopioi <em>Client ID</em> alle.",
       clientIdPlaceholder: "Spotify Client ID",
       button: "Yhdistä Spotify",
+      reconnect: "Yhdistä uudelleen",
+      clientIdSummary: "Spotify Client ID",
       clientIdFormat: "Client ID on 32 merkkiä pitkä (0–9, a–f).",
     },
     tracks: {
-      heading: "2. Kappaleet",
+      heading: "1. Kappaleet",
       baseLists: "Pohjalistat",
       baseListsHelp:
         "Joka peliin poimitaan pohjalistoista uusi pakka, jossa vuodet jakautuvat tasaisesti.",
@@ -77,7 +80,7 @@ const fi = {
         "Tarkista alkuperäinen julkaisuvuosi MusicBrainzista (Spotifyn albumivuosi on usein kokoelman vuosi)",
     },
     players: {
-      heading: "3. Pelaajat",
+      heading: "2. Pelaajat",
       nameLabel: "Pelaaja {{n}}",
       remove: "Poista {{name}}",
       defaultName: "Pelaaja {{n}}",
@@ -85,7 +88,7 @@ const fi = {
       shuffle: "🔀 Sekoita järjestys",
     },
     settings: {
-      heading: "4. Asetukset",
+      heading: "3. Asetukset",
       targetCards: "Kortteja voittoon",
       startTokens: "Aloituskivet",
       finishRound: "Pelaa kierros loppuun (kaikki saavat yhtä monta vuoroa)",
@@ -108,6 +111,12 @@ const fi = {
       fetchingPlaylist: 'Haetaan soittolistaa "{{name}}"…',
       dealing: "Jaetaan aloituskortit…",
     },
+  },
+  settingsPage: {
+    title: "Asetukset",
+    subtitle: "Valitse soitin, yhdistä Spotify ja määritä soittolaite.",
+    back: "← Takaisin",
+    done: "Takaisin pelin aloitukseen",
   },
   game: {
     round: "Kierros {{round}}",

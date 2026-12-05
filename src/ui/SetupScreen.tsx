@@ -1,14 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { BASE_LISTS, catalogCandidates } from "../game/catalog";
 import { deckSizeFor, drawCards, mergeCandidates, sampleDeck, shuffle } from "../game/deck";
 import { createGame } from "../game/reducer";
 import type { Candidate } from "../game/types";
+import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
+import logo from "../HtsIt-logo1.png";
 import {
   createSessionResolver,
-  loadSettings,
   saveSession,
-  saveSettings,
   type PlaylistRef,
   type Session,
   type Settings,
@@ -19,80 +19,61 @@ import {
   getPlaylistInfo,
   getProfile,
   parsePlaylistId,
-  type Profile,
 } from "../spotify/api";
-import { isLoggedIn, logout, redirectUri, startLogin } from "../spotify/auth";
-import logo from "../HtsIt-logo1.png";
-import { DevicePicker } from "./DevicePicker";
-import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
-import { useOutputControl, useSpotifyPlayer } from "./usePlayer";
+import { isLoggedIn } from "../spotify/auth";
 
 interface Props {
-  authError?: string;
+  settings: Settings;
+  loggedIn: boolean;
   resume: Session | null;
+  onUpdate: (patch: Partial<Settings>) => void;
+  onLogout: () => void;
+  onOpenSettings: () => void;
   onStart: (session: Session) => void;
   onResume: (session: Session) => void;
   onDiscard: () => void;
 }
 
 const MAX_PLAYERS = 10;
-const CLIENT_ID_PATTERN = /^[0-9a-f]{32}$/i;
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }: Props) {
+export function SetupScreen({
+  settings,
+  loggedIn,
+  resume,
+  onUpdate,
+  onLogout,
+  onOpenSettings,
+  onStart,
+  onResume,
+  onDiscard,
+}: Props) {
   const { t } = useTranslation();
-  const [settings, setSettings] = useState<Settings>(loadSettings);
-  const [loggedIn, setLoggedIn] = useState(isLoggedIn);
-  const [profile, setProfile] = useState<Profile | null>(null);
   const [ownPlaylists, setOwnPlaylists] = useState<PlaylistRef[]>([]);
   const [playlistUrl, setPlaylistUrl] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(authError ?? null);
-
-  const update = (patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch }));
-  useEffect(() => saveSettings(settings), [settings]);
+  const [error, setError] = useState<string | null>(null);
 
   const spotify = settings.mode === "spotify";
-
-  // The player is created on the setup screen so the playback device can be selected and tested before the game.
-  const showError = useCallback((message: string) => setError(message), []);
-  const {
-    player,
-    status: playerStatus,
-    playing,
-    outputName,
-  } = useSpotifyPlayer(spotify && loggedIn, showError);
-  const output = useOutputControl(player, outputName, showError);
-
-  const testSound = () => {
-    if (!player) return;
-    // Browsers only allow audio after a user action.
-    player.activate();
-    setError(null);
-    const action = playing ? player.pause() : player.playTest();
-    action.catch((e) => setError(errorText(e)));
-  };
 
   useEffect(() => {
     if (!loggedIn || !spotify) return;
     let cancelled = false;
     getProfile()
-      .then(async (me) => {
-        if (cancelled) return;
-        setProfile(me);
-        const playlists = await getMyPlaylists(me.id);
+      .then((me) => getMyPlaylists(me.id))
+      .then((playlists) => {
         if (!cancelled) setOwnPlaylists(playlists);
       })
       .catch((e) => {
         if (cancelled) return;
         setError(t("setup.errors.profile", { error: errorText(e) }));
-        if (!isLoggedIn()) setLoggedIn(false);
+        if (!isLoggedIn()) onLogout();
       });
     return () => {
       cancelled = true;
     };
-  }, [loggedIn, spotify]);
+  }, [loggedIn, spotify, t, onLogout]);
 
   const playlists = useMemo(() => {
     const own = new Set(ownPlaylists.map((p) => p.id));
@@ -107,7 +88,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
 
   const names = settings.playerNames;
   const setName = (index: number, value: string) =>
-    update({ playerNames: names.map((n, i) => (i === index ? value : n)) });
+    onUpdate({ playerNames: names.map((n, i) => (i === index ? value : n)) });
 
   const sourceTracks =
     catalogSize +
@@ -115,20 +96,11 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
   const estimatedTracks = Math.min(sourceTracks, deckSizeFor(names.length, settings.targetCards));
 
   const toggleBaseList = (id: string) =>
-    update({
+    onUpdate({
       baseListIds: settings.baseListIds.includes(id)
         ? settings.baseListIds.filter((x) => x !== id)
         : [...settings.baseListIds, id],
     });
-
-  const login = async () => {
-    setError(null);
-    try {
-      await startLogin(settings.clientId.trim());
-    } catch (e) {
-      setError(errorText(e));
-    }
-  };
 
   const addPlaylist = async () => {
     const id = parsePlaylistId(playlistUrl);
@@ -137,7 +109,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
     setBusy(t("setup.busy.checkingPlaylist"));
     try {
       const info = await getPlaylistInfo(id);
-      update({
+      onUpdate({
         extraPlaylists: [...settings.extraPlaylists.filter((p) => p.id !== id), info],
         selectedPlaylistIds: [...new Set([...settings.selectedPlaylistIds, id])],
       });
@@ -150,7 +122,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
   };
 
   const togglePlaylist = (id: string) =>
-    update({
+    onUpdate({
       selectedPlaylistIds: settings.selectedPlaylistIds.includes(id)
         ? settings.selectedPlaylistIds.filter((x) => x !== id)
         : [...settings.selectedPlaylistIds, id],
@@ -222,12 +194,15 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
     }
   };
 
-  const clientIdValid = CLIENT_ID_PATTERN.test(settings.clientId.trim());
-
   return (
     <div className="setup">
       <header className="setup-hero">
-        <LanguageSwitcher />
+        <div className="setup-toolbar">
+          <button type="button" className="secondary" onClick={onOpenSettings}>
+            ⚙ {t("setup.openSettings")}
+          </button>
+          <LanguageSwitcher />
+        </div>
         <h1>
           <img className="hero-logo" src={logo} alt={t("app.name")} />
         </h1>
@@ -274,130 +249,6 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
       )}
 
       <section className="panel">
-        <h2>{t("setup.player.heading")}</h2>
-        <div className="segmented">
-          <button
-            type="button"
-            className={spotify ? "on" : ""}
-            onClick={() => update({ mode: "spotify" })}
-          >
-            {t("setup.player.spotify")}
-          </button>
-          <button
-            type="button"
-            className={!spotify ? "on" : ""}
-            onClick={() => update({ mode: "demo" })}
-          >
-            {t("setup.player.test")}
-          </button>
-        </div>
-
-        {!spotify && <p className="muted">{t("setup.player.testHelp")}</p>}
-
-        {spotify && loggedIn && (
-          <div className="row">
-            <span className="ok">
-              {t("setup.spotify.connected", {
-                profile: profile ? ` (${profile.display_name ?? profile.id})` : "",
-              })}
-            </span>
-            <button
-              type="button"
-              className="ghost"
-              onClick={() => {
-                logout();
-                setLoggedIn(false);
-                setProfile(null);
-                setOwnPlaylists([]);
-              }}
-            >
-              {t("setup.spotify.logout")}
-            </button>
-          </div>
-        )}
-
-        {spotify && loggedIn && (
-          <>
-            <h3>{t("setup.device.label")}</h3>
-            {playerStatus === "ready" ? (
-              <div className="row">
-                <DevicePicker output={output} />
-                <button type="button" className="secondary" onClick={testSound}>
-                  {playing ? t("setup.device.stopTest") : t("setup.device.testSound")}
-                </button>
-              </div>
-            ) : (
-              <p className="muted">
-                {playerStatus === "error"
-                  ? t("setup.device.unavailable")
-                  : t("setup.device.connecting")}
-              </p>
-            )}
-            <p className="muted">{t("setup.device.autoHelp")}</p>
-            <details className="how-to">
-              <summary>{t("setup.device.speakerTrouble")}</summary>
-              <ul>
-                <li>{t("setup.device.restricted")}</li>
-                <li>
-                  <Trans i18nKey="setup.device.workaround" components={{ em: <em /> }} />
-                </li>
-                <li>{t("setup.device.refreshHint")}</li>
-              </ul>
-            </details>
-          </>
-        )}
-
-        {spotify && !loggedIn && (
-          <>
-            <details className="how-to" open={!settings.clientId}>
-              <summary>{t("setup.connect.heading")}</summary>
-              <ol>
-                <li>
-                  <Trans
-                    i18nKey="setup.connect.step1"
-                    components={{
-                      a: (
-                        <a
-                          href="https://developer.spotify.com/dashboard"
-                          target="_blank"
-                          rel="noreferrer"
-                        />
-                      ),
-                    }}
-                  />
-                </li>
-                <li>
-                  <Trans
-                    i18nKey="setup.connect.step2"
-                    values={{ uri: redirectUri() }}
-                    components={{ em: <em />, code: <code /> }}
-                  />
-                </li>
-                <li>
-                  <Trans i18nKey="setup.connect.step3" components={{ em: <em /> }} />
-                </li>
-              </ol>
-            </details>
-            <div className="row">
-              <input
-                type="text"
-                placeholder={t("setup.connect.clientIdPlaceholder")}
-                value={settings.clientId}
-                onChange={(e) => update({ clientId: e.target.value })}
-                spellCheck={false}
-              />
-              <button type="button" className="primary" disabled={!clientIdValid} onClick={login}>
-                {t("setup.connect.button")}
-              </button>
-            </div>
-            {settings.clientId && !clientIdValid && (
-              <p className="muted">{t("setup.connect.clientIdFormat")}</p>
-            )}
-          </>
-        )}
-      </section>
-
-      <section className="panel">
         <h2>{t("setup.tracks.heading")}</h2>
         <h3>{t("setup.tracks.baseLists")}</h3>
         {BASE_LISTS.map((list) => (
@@ -412,6 +263,15 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
           </label>
         ))}
         <p className="muted">{t("setup.tracks.baseListsHelp")}</p>
+
+        {spotify && !loggedIn && (
+          <div className="row">
+            <span className="muted">{t("setup.errors.needSpotify")}</span>
+            <button type="button" className="secondary" onClick={onOpenSettings}>
+              {t("setup.openSettings")}
+            </button>
+          </div>
+        )}
 
         {spotify && loggedIn && (
           <>
@@ -454,7 +314,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
               <input
                 type="checkbox"
                 checked={settings.checkOriginalYear}
-                onChange={(e) => update({ checkOriginalYear: e.target.checked })}
+                onChange={(e) => onUpdate({ checkOriginalYear: e.target.checked })}
               />
               {t("setup.tracks.verifyYears")}
             </label>
@@ -478,7 +338,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
                 type="button"
                 className="ghost"
                 disabled={names.length <= 2}
-                onClick={() => update({ playerNames: names.filter((_, j) => j !== i) })}
+                onClick={() => onUpdate({ playerNames: names.filter((_, j) => j !== i) })}
                 aria-label={t("setup.players.remove", { name })}
               >
                 ✕
@@ -492,7 +352,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
             className="secondary"
             disabled={names.length >= MAX_PLAYERS}
             onClick={() =>
-              update({
+              onUpdate({
                 playerNames: [...names, t("setup.players.defaultName", { n: names.length + 1 })],
               })
             }
@@ -502,7 +362,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
           <button
             type="button"
             className="ghost"
-            onClick={() => update({ playerNames: shuffle(names) })}
+            onClick={() => onUpdate({ playerNames: shuffle(names) })}
           >
             {t("setup.players.shuffle")}
           </button>
@@ -520,7 +380,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
               max={20}
               value={settings.targetCards}
               onChange={(e) =>
-                update({ targetCards: Math.min(20, Math.max(3, Number(e.target.value) || 10)) })
+                onUpdate({ targetCards: Math.min(20, Math.max(3, Number(e.target.value) || 10)) })
               }
             />
           </label>
@@ -532,7 +392,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
               max={5}
               value={settings.startTokens}
               onChange={(e) =>
-                update({ startTokens: Math.min(5, Math.max(0, Number(e.target.value) || 0)) })
+                onUpdate({ startTokens: Math.min(5, Math.max(0, Number(e.target.value) || 0)) })
               }
             />
           </label>
@@ -541,7 +401,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
           <input
             type="checkbox"
             checked={settings.finishRound}
-            onChange={(e) => update({ finishRound: e.target.checked })}
+            onChange={(e) => onUpdate({ finishRound: e.target.checked })}
           />
           {t("setup.settings.finishRound")}
         </label>

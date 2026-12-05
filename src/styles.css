@@ -221,6 +221,29 @@ input[type="checkbox"] {
   margin-bottom: 24px;
 }
 
+.setup-toolbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.settings-header {
+  margin-bottom: 16px;
+}
+
+.settings-header h1 {
+  font-size: 2.1rem;
+  letter-spacing: -0.02em;
+}
+
+.settings-header p {
+  margin: 6px 0 0;
+}
+
 .language-switcher {
   margin-left: auto;
   display: flex;

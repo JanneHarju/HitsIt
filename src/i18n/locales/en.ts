@@ -17,6 +17,7 @@ const en: Shape<typeof fi> = {
     cancel: "Cancel",
   },
   setup: {
+    openSettings: "Settings",
     intro_one:
       "Guess the release year of each song and build your timeline. The first player with {{count}} correctly placed card wins.",
     intro_other:
@@ -29,7 +30,7 @@ const en: Shape<typeof fi> = {
       discard: "Discard",
     },
     player: {
-      heading: "1. Player",
+      heading: "Player",
       spotify: "Spotify",
       test: "Test mode (no sound)",
       testHelp:
@@ -63,10 +64,12 @@ const en: Shape<typeof fi> = {
         "Select <em>Web API</em> and <em>Web Playback SDK</em>, save, and copy the <em>Client ID</em> below.",
       clientIdPlaceholder: "Spotify Client ID",
       button: "Connect Spotify",
+      reconnect: "Reconnect",
+      clientIdSummary: "Spotify Client ID",
       clientIdFormat: "The Client ID is 32 characters long (0–9, a–f).",
     },
     tracks: {
-      heading: "2. Tracks",
+      heading: "1. Tracks",
       baseLists: "Base lists",
       baseListsHelp:
         "A new deck with evenly distributed years is drawn from the base lists for every game.",
@@ -80,7 +83,7 @@ const en: Shape<typeof fi> = {
         "Verify original release years from MusicBrainz (Spotify's album year is often the compilation's year)",
     },
     players: {
-      heading: "3. Players",
+      heading: "2. Players",
       nameLabel: "Player {{n}}",
       remove: "Remove {{name}}",
       defaultName: "Player {{n}}",
@@ -88,7 +91,7 @@ const en: Shape<typeof fi> = {
       shuffle: "🔀 Shuffle order",
     },
     settings: {
-      heading: "4. Settings",
+      heading: "3. Settings",
       targetCards: "Cards to win",
       startTokens: "Starting stones",
       finishRound: "Finish the round (everyone gets the same number of turns)",
@@ -111,6 +114,12 @@ const en: Shape<typeof fi> = {
       fetchingPlaylist: 'Fetching playlist "{{name}}"…',
       dealing: "Dealing starting cards…",
     },
+  },
+  settingsPage: {
+    title: "Settings",
+    subtitle: "Choose the player, connect Spotify, and select the playback device.",
+    back: "← Back",
+    done: "Back to game setup",
   },
   game: {
     round: "Round {{round}}",
