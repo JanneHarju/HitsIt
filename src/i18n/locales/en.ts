@@ -14,6 +14,7 @@ const en: Shape<typeof fi> = {
     cards_other: "{{count}} cards",
     thisBrowser: "This browser",
     language: "Language",
+    cancel: "Cancel",
   },
   setup: {
     intro_one:
@@ -114,7 +115,8 @@ const en: Shape<typeof fi> = {
   game: {
     round: "Round {{round}}",
     end: "End game",
-    endConfirm: "End the game? An unfinished game will be lost.",
+    endConfirmTitle: "End game?",
+    endConfirm: "An unfinished game will be lost.",
     ready: {
       title: "Starting cards dealt",
       start: "Start game – {{name}} goes first ▶",
@@ -125,6 +127,7 @@ const en: Shape<typeof fi> = {
     standingsTitle: "Round {{round}} finished – standings",
     nextRound: "Next round – {{name}} starts ▶",
     removePlayer: "Remove player",
+    removeConfirmTitle: "Remove player?",
     removeConfirmEnds: "Remove {{name}}? The game ends and the other player wins.",
     removeConfirm: "Remove {{name}} from the game? Their cards and stones will be removed.",
     turn: {

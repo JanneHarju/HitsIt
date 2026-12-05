@@ -12,6 +12,7 @@ import type { Player } from "../game/types";
 import type { Session } from "../session";
 import logo from "../HtsIt-logo1.png";
 import { playerColor } from "./colors";
+import { ConfirmModal } from "./ConfirmModal";
 import { NowPlaying } from "./NowPlaying";
 import { Scoreboard, Standings } from "./Standings";
 import { CardFace, Timeline, type SlotMarker } from "./Timeline";
@@ -22,15 +23,44 @@ interface Props {
   onExit: () => void;
 }
 
+interface ConfirmDialogState {
+  title: string;
+  message: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+}
+
 export function GameScreen({ session, onExit }: Props) {
   const { t } = useTranslation();
   const game = useGame(session);
   const { state, send } = game;
   const active = activePlayer(state);
   const showBoard = ["placing", "challenge", "reveal"].includes(state.phase);
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
 
   const exit = () => {
-    if (state.phase === "finished" || window.confirm(t("game.endConfirm"))) onExit();
+    if (state.phase === "finished") {
+      onExit();
+      return;
+    }
+    setConfirmDialog({
+      title: t("game.endConfirmTitle"),
+      message: t("game.endConfirm"),
+      confirmLabel: t("game.end"),
+      onConfirm: onExit,
+    });
+  };
+
+  const requestRemovePlayer = (player: Player) => {
+    const last = state.players.length === 2;
+    setConfirmDialog({
+      title: t("game.removeConfirmTitle"),
+      message: last
+        ? t("game.removeConfirmEnds", { name: player.name })
+        : t("game.removeConfirm", { name: player.name }),
+      confirmLabel: t("game.removePlayer"),
+      onConfirm: () => send({ type: "REMOVE_PLAYER", playerId: player.id }),
+    });
   };
 
   return (
@@ -42,10 +72,7 @@ export function GameScreen({ session, onExit }: Props) {
         )}
         <span className="spacer" />
         {state.phase !== "finished" && (
-          <RemovePlayer
-            state={state}
-            onRemove={(id) => send({ type: "REMOVE_PLAYER", playerId: id })}
-          />
+          <RemovePlayer state={state} onRemove={requestRemovePlayer} />
         )}
         <button type="button" className="ghost" onClick={exit}>
           {t("game.end")}
@@ -118,6 +145,21 @@ export function GameScreen({ session, onExit }: Props) {
         </main>
         {showBoard && <Scoreboard state={state} />}
       </div>
+
+      <ConfirmModal
+        open={confirmDialog !== null}
+        title={confirmDialog?.title ?? ""}
+        message={confirmDialog?.message ?? ""}
+        confirmLabel={confirmDialog?.confirmLabel ?? ""}
+        cancelLabel={t("common.cancel")}
+        danger
+        onConfirm={() => {
+          const action = confirmDialog?.onConfirm;
+          setConfirmDialog(null);
+          action?.();
+        }}
+        onCancel={() => setConfirmDialog(null)}
+      />
     </div>
   );
 }
@@ -129,17 +171,13 @@ function RemovePlayer({
   onRemove,
 }: {
   state: GameState;
-  onRemove: (playerId: number) => void;
+  onRemove: (player: Player) => void;
 }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDetailsElement>(null);
   const remove = (player: Player) => {
     if (ref.current) ref.current.open = false;
-    const last = state.players.length === 2;
-    const message = last
-      ? t("game.removeConfirmEnds", { name: player.name })
-      : t("game.removeConfirm", { name: player.name });
-    if (window.confirm(message)) onRemove(player.id);
+    onRemove(player);
   };
 
   return (
@@ -219,6 +257,7 @@ function TurnView({ game }: { game: GameApi }) {
     if (state.phase !== "placing") return;
     const max = active.timeline.length;
     const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || document.querySelector('[aria-modal="true"]')) return;
       const current = turn.slot;
       if (e.key === "ArrowLeft")
         dispatch({ type: "SELECT_SLOT", slot: current === null ? max : Math.max(0, current - 1) });

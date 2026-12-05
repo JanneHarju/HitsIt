@@ -11,6 +11,7 @@ const fi = {
     cards_other: "{{count}} korttia",
     thisBrowser: "Tämä selain",
     language: "Kieli",
+    cancel: "Peruuta",
   },
   setup: {
     intro_one:
@@ -111,7 +112,8 @@ const fi = {
   game: {
     round: "Kierros {{round}}",
     end: "Lopeta peli",
-    endConfirm: "Lopetetaanko peli? Keskeneräinen peli menetetään.",
+    endConfirmTitle: "Lopetetaanko peli?",
+    endConfirm: "Keskeneräinen peli menetetään.",
     ready: {
       title: "Aloituskortit jaettu",
       start: "Aloita peli – {{name}} ensin ▶",
@@ -122,6 +124,7 @@ const fi = {
     standingsTitle: "Kierros {{round}} päättyi – tilanne",
     nextRound: "Seuraava kierros – {{name}} aloittaa ▶",
     removePlayer: "Poista pelaaja",
+    removeConfirmTitle: "Poistetaanko pelaaja?",
     removeConfirmEnds: "Poistetaanko {{name}}? Peli päättyy ja toinen pelaaja voittaa.",
     removeConfirm: "Poistetaanko {{name}} pelistä? Hänen korttinsa ja kivensä poistuvat.",
     turn: {
