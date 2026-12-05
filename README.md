@@ -1,12 +1,12 @@
 # 🎵 HitsIt – guess the release year
 
-[Suomenkielinen versio](README.md)
+[Suomenkielinen versio](README.fi.md)
 
 A multiplayer game for one computer, based on the ideas of the Hitster card game. Play on a single machine and share its screen on a big display. Songs play from Spotify.
 
 The active player listens to a mystery song and picks the place on their own timeline where the release year fits. A correctly placed card stays on the timeline. The winner is the first player to collect 10 cards (adjustable).
 
-The UI is available in Finnish and English. The language follows the browser by default and can be switched at the top of the start screen; the choice is remembered.
+The UI is available in Finnish and English. The language follows the browser by default and can be switched at the top of the setup and settings screens; the choice is remembered.
 
 ![HitsIt game screen with a 10-card timeline](example%20UI/GameScreenManyCards.png)
 
@@ -30,7 +30,7 @@ Open exactly `http://127.0.0.1:5173` (not `localhost`). Spotify only accepts 127
 1. Go to <https://developer.spotify.com/dashboard> and create an app. The app owner needs Premium.
 2. Add this **Redirect URI** exactly: `http://127.0.0.1:5173/`
 3. Select **Web API** and **Web Playback SDK**.
-4. Copy the **Client ID** into the first section of the app and press _Connect Spotify_.
+4. Copy the **Client ID** into the **Settings** page (which opens automatically on first visit, or from the _Settings_ button on the setup screen) and press _Connect Spotify_.
 
 The Client ID is not a secret. Sign-in uses the PKCE flow, so no Client Secret is needed or should be used.
 
@@ -68,7 +68,7 @@ An unfinished game is saved in the browser and can be resumed after reloading th
 
 ## Playback device
 
-Choose the device in the _Player_ section of the start screen or from the _Playback device_ list in the game. The _Test sound_ button on the start screen plays a short test track so you can check that sound works before starting. The choice is remembered.
+Choose the device in the _Player_ section on the **Settings** page or from the _Playback device_ list in the game. The _Test sound_ button in Settings plays a short test track so you can check that sound works before starting. The choice is remembered.
 
 - **Automatic (default):** the song plays on the device Spotify is currently playing on (e.g. Sonos, Chromecast, a smart speaker or a TV). Start music on the device you want in the Spotify app before the game. If nothing is playing, the song plays on the device the game last used, and in the browser the first time. If you move playback to another device in Spotify mid-game, the game follows.
 - **This browser or a specific device:** the song always plays on the chosen device regardless of which device is active in Spotify. Press ↻ if the device does not show up. If the chosen device is not found, the game says so and plays the song in the browser.

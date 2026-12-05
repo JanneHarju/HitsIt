@@ -1,10 +1,12 @@
 # 🎵 HitsIt – arvaa julkaisuvuosi
 
-[English version](README.en.md)
+[English version](README.md)
 
 Tietokoneella pelattava moninpeli, jossa on Hitster-korttipelin ideat. Peliä pelataan yhdellä koneella, jonka kuva jaetaan isolle näytölle. Kappaleet soivat Spotifysta.
 
 Vuorossa oleva pelaaja kuuntelee salaperäisen kappaleen ja valitsee omalta aikajanaltaan paikan, johon sen julkaisuvuosi sopii. Oikein sijoitettu kortti jää aikajanalle. Voittaja on se, jolla on ensimmäisenä 10 korttia (säädettävissä).
+
+Käyttöliittymä on saatavilla suomeksi ja englanniksi. Kieli määräytyy oletuksena selaimen mukaan, ja sitä voi vaihtaa aloitus- ja asetusnäkymän yläreunasta; valinta muistetaan.
 
 ![HitsIt-pelinäkymä ja kymmenen kortin aikajana](example%20UI/GameScreenManyCards.png)
 
@@ -28,7 +30,7 @@ Avaa osoite täsmälleen `http://127.0.0.1:5173` (ei `localhost`). Spotify hyvä
 1. Mene osoitteeseen <https://developer.spotify.com/dashboard> ja luo sovellus. Sovelluksen omistajalla pitää olla Premium.
 2. Lisää **Redirect URI** täsmälleen: `http://127.0.0.1:5173/`
 3. Valitse käytettäviksi rajapinnoiksi **Web API** ja **Web Playback SDK**.
-4. Kopioi **Client ID** sovelluksen ensimmäiseen osioon ja paina _Yhdistä Spotify_.
+4. Kopioi **Client ID** **Asetukset**-sivulle (aukeaa automaattisesti ensimmäisellä kerralla tai aloitusnäkymän _Asetukset_-napista) ja paina _Yhdistä Spotify_.
 
 Client ID ei ole salaisuus. Kirjautuminen käyttää PKCE-vuota, joten Client Secretiä ei tarvita eikä sitä pidä käyttää.
 
@@ -66,7 +68,7 @@ Keskeneräinen peli tallentuu selaimeen, ja sen voi jatkaa sivun uudelleenlatauk
 
 ## Soittolaite
 
-Soittolaite valitaan etusivun _Soitin_-osion tai pelin soittimen _Soittolaite_-listasta. Etusivun _Testaa ääni_ -nappi soittaa lyhyen testikappaleen, joten toimivuuden näkee ennen pelin aloitusta. Valinta muistetaan.
+Soittolaite valitaan **Asetukset**-sivun _Soitin_-osiosta tai pelin soittimen _Soittolaite_-listasta. Asetusten _Testaa ääni_ -nappi soittaa lyhyen testikappaleen, joten toimivuuden näkee ennen pelin aloitusta. Valinta muistetaan.
 
 - **Automaattinen (oletus):** kappale soi laitteella, jolla Spotify soittaa juuri nyt (esim. Sonos, Chromecast, älykaiutin tai TV). Aloita siis musiikki haluamallasi laitteella Spotify-sovelluksessa ennen peliä. Jos mikään ei soi, kappale soi laitteella, jolla peli soitti viimeksi, ja ensimmäisellä kerralla selaimessa. Jos siirrät soiton kesken pelin toiselle laitteelle Spotifyssa, peli seuraa perässä.
 - **Tämä selain tai tietty laite:** kappale soi aina valitulla laitteella riippumatta siitä, mikä laite on Spotifyssa aktiivinen. Laite näkyy listassa, kun se on päällä ja Spotify listaa sen. Paina ↻, jos laite ei näy. Jos valittua laitetta ei löydy, peli ilmoittaa siitä ja soittaa kappaleen selaimessa.
@@ -105,7 +107,8 @@ npm run preview    # tuotantobuildin esikatselu osoitteessa 127.0.0.1:5173
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/game/`      | Pelilogiikka: säännöt (`rules.ts`), tilakone (`reducer.ts`), pakka ja kortin nosto (`deck.ts`, `resolver.ts`), klassikkolista (`builtinTracks.ts`) ja pohjalistat (`catalog/`) |
 | `src/spotify/`   | PKCE-kirjautuminen, Web API, Web Playback SDK -soitin ja MusicBrainz-vuositarkistus                                                                                            |
-| `src/ui/`        | React-näkymät: asetukset, peli, aikajana, tilannetaulut                                                                                                                        |
+| `src/ui/`        | React-näkymät: aloitus, asetukset, peli, aikajana, tilannetaulut                                                                                                                 |
+| `src/i18n/`      | Kieliversiot (suomi ja englanti)                                                                                                                                               |
 | `src/session.ts` | Istunto, asetusten ja pelin tallennus                                                                                                                                          |
 
 ## Vianetsintä
