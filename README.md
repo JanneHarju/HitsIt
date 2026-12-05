@@ -8,6 +8,8 @@ The active player listens to a mystery song and picks the place on their own tim
 
 The UI is available in Finnish and English. The language follows the browser by default and can be switched at the top of the start screen; the choice is remembered.
 
+![HitsIt game screen with a 10-card timeline](example%20UI/GameScreenManyCards.png)
+
 ## Requirements
 
 - Node.js 22.12 or newer
@@ -45,6 +47,24 @@ The Client ID is not a secret. Sign-in uses the PKCE flow, so no Client Secret i
 The same year is valid on both sides of a card. A stone can also be used to skip a song (−1 🪙) before placing. If the year is clearly wrong, fix it in the reveal view (_Wrong year? Fix it_).
 
 An unfinished game is saved in the browser and can be resumed after reloading the page.
+
+## Screenshots
+
+**Setup** — choose base lists, your own Spotify playlists, players, and game settings:
+
+![Setup screen with track sources and playlists](example%20UI/SetupScreen.png)
+
+**Settings** — connect Spotify, switch to test mode, and pick or test the playback device:
+
+![Settings screen with Spotify connection and playback device selection](example%20UI/SettingsScreen.png)
+
+**Standings** — starting cards dealt and round-by-round rankings, card counts, and stones:
+
+![Standings screen showing player rankings, card counts, and stones](example%20UI/StandingScreen.png)
+
+**Gameplay** — listen to the mystery song, control playback, and place the card on your timeline:
+
+![Game screen while a song is playing with timeline and playback controls](example%20UI/GameScreenSongIsPlaying.png)
 
 ## Playback device
 

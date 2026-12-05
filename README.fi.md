@@ -6,6 +6,8 @@ Tietokoneella pelattava moninpeli, jossa on Hitster-korttipelin ideat. Peliä pe
 
 Vuorossa oleva pelaaja kuuntelee salaperäisen kappaleen ja valitsee omalta aikajanaltaan paikan, johon sen julkaisuvuosi sopii. Oikein sijoitettu kortti jää aikajanalle. Voittaja on se, jolla on ensimmäisenä 10 korttia (säädettävissä).
 
+![HitsIt-pelinäkymä ja kymmenen kortin aikajana](example%20UI/GameScreenManyCards.png)
+
 ## Vaatimukset
 
 - Node.js 22.12 tai uudempi
@@ -43,6 +45,24 @@ Client ID ei ole salaisuus. Kirjautuminen käyttää PKCE-vuota, joten Client Se
 Sama vuosi käy kortin kummallekin puolelle. Kivellä voi myös ohittaa kappaleen (−1 🪙) ennen sijoitusta. Jos vuosi on selvästi väärin, sen voi korjata paljastusnäkymässä (_Vuosi väärin? Korjaa_).
 
 Keskeneräinen peli tallentuu selaimeen, ja sen voi jatkaa sivun uudelleenlatauksen jälkeen.
+
+## Kuvakaappaukset
+
+**Aloitusnäkymä** — valitse pohjalistat, omat Spotify-soittolistat, pelaajat ja peliasetukset:
+
+![Aloitusnäkymä kappalelähteineen ja soittolistoineen](example%20UI/SetupScreen.png)
+
+**Asetukset** — yhdistä Spotify, vaihda testitilaan ja valitse tai testaa soittolaite:
+
+![Asetusnäkymä Spotify-yhteydellä ja soittolaitteen valinnalla](example%20UI/SettingsScreen.png)
+
+**Tilannetaulu** — aloituskortit sekä kierrosten sijoitukset, korttimäärät ja kivet:
+
+![Tilannetaulu pelaajien sijoituksilla, korttimäärillä ja kivillä](example%20UI/StandingScreen.png)
+
+**Pelinäkymä** — kuuntele salaperäinen kappale, ohjaa toistoa ja sijoita kortti aikajanalle:
+
+![Pelinäkymä kappaleen soidessa aikajanan ja soitto-ohjainten kanssa](example%20UI/GameScreenSongIsPlaying.png)
 
 ## Soittolaite
 

@@ -20,13 +20,13 @@ x17. kieleistys: englanti, suomi
 x18. muokkaa window.confirm käyttämään jotain omaa modaalia nyt tuo hieman rikkoo UXsää
 x19. Muuta nimi johonkin muuhun. esimerkiksi HitsIt
 x20. puske koodit firman githubiin
+x21. lisää kuvia readme.md:hen
 
 11. some integrointi?
 14. reduxi mahdollisesti käyttöön?
 15. paketoida sovellus johonkin monialusta tukeen
 16. sovelluksen julkaisu jonnekkin nettiin tarjolle ja samalla ohjeiden päivitys vastaamaan tätä muutosta.
     * ota huomioon kohdan 23 suunnitelmat
-21. lisää kuvia readme.md:hen
 22. tee joululaulu lista jossa kappaleita jotka suomalaiset tunnistaa(suomalaisia, englanninkielisiä ja mahdolliseti espanja(felsih navidat)
 23. suunnittele minkälainen infra pitää olla minimissään jos haluaa että yksi käyttäjä hostaa pelin ja muut käyttäjät lukee
     omalla puhelimella hostaajan näytetyn QR koodin tai 6 merkkinen random koodi ja liittyy sen avulla peliin
