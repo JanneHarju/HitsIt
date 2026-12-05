@@ -11,6 +11,7 @@ x4. kortit eivät skaalaudu ja mahdu yhdelle riville nätisti. Kortteja joko pie
 x5. tokenit tästä eteepäin kivinä koska ne näyttää kiviltä ja niitä on kiva heitellä
 x6. generoi logo
 x7. pääsivulle logo ja nimi
+x8. asetukset asetussivulle pois päänäkymästä
 x9. initial commit
 x10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
 x12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
@@ -20,7 +21,6 @@ x18. muokkaa window.confirm käyttämään jotain omaa modaalia nyt tuo hieman r
 x19. Muuta nimi johonkin muuhun. esimerkiksi HitsIt
 x20. puske koodit firman githubiin
 
-8. asetukset asetussivulle pois päänäkymästä
 11. some integrointi?
 14. reduxi mahdollisesti käyttöön?
 15. paketoida sovellus johonkin monialusta tukeen

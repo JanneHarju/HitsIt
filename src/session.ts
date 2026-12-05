@@ -129,6 +129,12 @@ export function loadSession(): Session | null {
   }
 }
 
+/** True when a saved session can be resumed with the current Spotify login state. */
+export function canResumeSession(session: Session | null, loggedIn: boolean): session is Session {
+  if (!session) return false;
+  return session.mode !== "spotify" || loggedIn;
+}
+
 export function saveSession(session: Session | null): void {
   try {
     if (session && session.state.phase !== "finished")

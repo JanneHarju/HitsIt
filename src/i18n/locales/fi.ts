@@ -123,6 +123,9 @@ const fi = {
     end: "Lopeta peli",
     endConfirmTitle: "Lopetetaanko peli?",
     endConfirm: "Keskeneräinen peli menetetään.",
+    leaveConfirmTitle: "Poistutaanko pelistä?",
+    leaveConfirm: "Keskeneräinen peli säilyy tallessa, ja voit palata jatkamaan sitä halutessasi.",
+    leaveConfirmButton: "Poistu pelistä",
     ready: {
       title: "Aloituskortit jaettu",
       start: "Aloita peli – {{name}} ensin ▶",

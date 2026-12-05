@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { useBlocker } from "react-router";
 import {
   activePlayer,
   canChallenge,
@@ -21,6 +22,7 @@ import { useGame } from "./useGame";
 interface Props {
   session: Session;
   onExit: () => void;
+  onLeave?: () => void;
 }
 
 interface ConfirmDialogState {
@@ -30,24 +32,37 @@ interface ConfirmDialogState {
   onConfirm: () => void;
 }
 
-export function GameScreen({ session, onExit }: Props) {
+export function GameScreen({ session, onExit, onLeave }: Props) {
   const { t } = useTranslation();
   const game = useGame(session);
   const { state, send } = game;
   const active = activePlayer(state);
   const showBoard = ["placing", "challenge", "reveal"].includes(state.phase);
   const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
+  const exitingRef = useRef(false);
+
+  const confirmExit = () => {
+    exitingRef.current = true;
+    onExit();
+  };
+
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      !exitingRef.current &&
+      state.phase !== "finished" &&
+      currentLocation.pathname !== nextLocation.pathname,
+  );
 
   const exit = () => {
     if (state.phase === "finished") {
-      onExit();
+      confirmExit();
       return;
     }
     setConfirmDialog({
       title: t("game.endConfirmTitle"),
       message: t("game.endConfirm"),
       confirmLabel: t("game.end"),
-      onConfirm: onExit,
+      onConfirm: confirmExit,
     });
   };
 
@@ -141,25 +156,43 @@ export function GameScreen({ session, onExit }: Props) {
             </>
           )}
 
-          {state.phase === "finished" && <FinishedView state={state} onExit={onExit} />}
+          {state.phase === "finished" && <FinishedView state={state} onExit={confirmExit} />}
         </main>
         {showBoard && <Scoreboard state={state} />}
       </div>
 
-      <ConfirmModal
-        open={confirmDialog !== null}
-        title={confirmDialog?.title ?? ""}
-        message={confirmDialog?.message ?? ""}
-        confirmLabel={confirmDialog?.confirmLabel ?? ""}
-        cancelLabel={t("common.cancel")}
-        danger
-        onConfirm={() => {
-          const action = confirmDialog?.onConfirm;
-          setConfirmDialog(null);
-          action?.();
-        }}
-        onCancel={() => setConfirmDialog(null)}
-      />
+      {(() => {
+        const leaveBlocked = confirmDialog === null && blocker.state === "blocked";
+        return (
+          <ConfirmModal
+            open={confirmDialog !== null || leaveBlocked}
+            title={leaveBlocked ? t("game.leaveConfirmTitle") : (confirmDialog?.title ?? "")}
+            message={leaveBlocked ? t("game.leaveConfirm") : (confirmDialog?.message ?? "")}
+            confirmLabel={
+              leaveBlocked ? t("game.leaveConfirmButton") : (confirmDialog?.confirmLabel ?? "")
+            }
+            cancelLabel={t("common.cancel")}
+            danger={!leaveBlocked}
+            onConfirm={() => {
+              if (leaveBlocked) {
+                onLeave?.();
+                blocker.proceed();
+                return;
+              }
+              const action = confirmDialog?.onConfirm;
+              setConfirmDialog(null);
+              action?.();
+            }}
+            onCancel={() => {
+              if (leaveBlocked) {
+                blocker.reset();
+                return;
+              }
+              setConfirmDialog(null);
+            }}
+          />
+        );
+      })()}
     </div>
   );
 }

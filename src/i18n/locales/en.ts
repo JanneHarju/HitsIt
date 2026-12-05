@@ -126,6 +126,10 @@ const en: Shape<typeof fi> = {
     end: "End game",
     endConfirmTitle: "End game?",
     endConfirm: "An unfinished game will be lost.",
+    leaveConfirmTitle: "Leave game?",
+    leaveConfirm:
+      "Your game is saved automatically, so you can return and continue whenever you want.",
+    leaveConfirmButton: "Leave game",
     ready: {
       title: "Starting cards dealt",
       start: "Start game – {{name}} goes first ▶",
