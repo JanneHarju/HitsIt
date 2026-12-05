@@ -26,9 +26,9 @@ x21. lisää kuvia readme.md:hen
 x22. tee joululaulu lista jossa kappaleita jotka suomalaiset tunnistaa(suomalaisia, englanninkielisiä ja mahdolliseti monialusta
 x24. tee manifest.json jotta sen saa "asennettua" niin kuin sovelluksen
 
-11. some integrointi?
-14. reduxi mahdollisesti käyttöön?
-15. paketoida sovellus johonkin monialusta tukeen
+11. some integrointi? Miksi?
+14. reduxi mahdollisesti käyttöön? Miksi?
+15. paketoida sovellus johonkin monialusta tukeen? Miksi?
 
 23. Olen miettinyt jos tämän sovelluksen julkaisisi johonkin palveluun tarjolle nykyisellään, mutta olen myös miettinyt josko sovelluksen toimintaa hieman 
     laajentaisi myöhemmin. Alustan päätöksessä tulisi huomioida mahdolliset tulevaisuuden tarpeet. 
