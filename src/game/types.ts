@@ -37,5 +37,7 @@ export interface GameSettings {
   startTokens: number;
   /** The game only ends at the end of the round so everyone plays the same number of turns. */
   finishRound: boolean;
+  /** In multiplayer, challengers decide sequentially in turn order. */
+  sequentialChallenge?: boolean;
   testMode?: boolean;
 }

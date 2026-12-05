@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import type { PublicGameView } from "../game/publicView";
 import type { GameState } from "../game/reducer";
 import type { Player } from "../game/types";
 import { playerColor } from "./colors";
@@ -13,36 +14,49 @@ function ranked(players: Player[]): Player[] {
 }
 
 /** Compact standings board on the side of the game screen. */
-export function Scoreboard({ state }: { state: GameState }) {
+export function Scoreboard({
+  state,
+  connectedPlayerIds,
+}: {
+  state: GameState | PublicGameView;
+  connectedPlayerIds?: number[];
+}) {
   const { t } = useTranslation();
   const active = state.phase === "finished" ? -1 : state.players[state.turnIndex].id;
+  const connected = connectedPlayerIds ? new Set(connectedPlayerIds) : null;
   return (
     <aside className="scoreboard">
       <h3>{t("standings.title")}</h3>
       <ul>
-        {state.players.map((p) => (
-          <li
-            key={p.id}
-            className={p.id === active ? "active" : ""}
-            style={{ "--c": playerColor(p.id) } as CSSProperties}
-          >
-            <span className="dot" />
-            <span className="name">{p.name}</span>
-            <span className="count">
-              {p.timeline.length}/{state.settings.targetCards}
-            </span>
-            <span className="tokens" title={t("standings.tokens")}>
-              {tokens(p.tokens)}
-            </span>
-          </li>
-        ))}
+        {state.players.map((p) => {
+          const offline = connected !== null && !connected.has(p.id);
+          return (
+            <li
+              key={p.id}
+              className={`${p.id === active ? "active" : ""}${offline ? " offline" : ""}`}
+              style={{ "--c": playerColor(p.id) } as CSSProperties}
+            >
+              <span className="dot" />
+              <span className="name">
+                {p.name}
+                {offline ? ` (${t("room.offlineShort")})` : ""}
+              </span>
+              <span className="count">
+                {p.timeline.length}/{state.settings.targetCards}
+              </span>
+              <span className="tokens" title={t("standings.tokens")}>
+                {tokens(p.tokens)}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </aside>
   );
 }
 
 interface StandingsProps {
-  state: GameState;
+  state: GameState | PublicGameView;
   title: string;
   /** Show round results per player. */
   showRound?: number;

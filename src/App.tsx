@@ -20,8 +20,11 @@ import {
 } from "./session";
 import { completeLoginFromUrl, isLoggedIn } from "./spotify/auth";
 import { GameScreen } from "./ui/GameScreen";
+import { JoinScreen } from "./ui/JoinScreen";
+import { RoomScreen } from "./ui/RoomScreen";
 import { SettingsScreen } from "./ui/SettingsScreen";
 import { SetupScreen } from "./ui/SetupScreen";
+import { TvScreen } from "./ui/TvScreen";
 
 interface AppContext {
   authError?: string;
@@ -123,8 +126,8 @@ function AppLayout() {
 }
 
 function InitialRedirect() {
-  const { settings, loggedIn, authError } = useOutletContext<AppContext>();
-  const target = needsInitialSettings(settings, loggedIn, authError) ? "/settings" : "/setup";
+  const { authError } = useOutletContext<AppContext>();
+  const target = authError ? "/settings" : "/setup";
   return <Navigate to={target} replace />;
 }
 
@@ -182,6 +185,18 @@ function GameRoute() {
   return <GameScreen session={activeSession} onExit={exitGame} onLeave={leaveGame} />;
 }
 
+function RoomRoute() {
+  const navigate = useNavigate();
+  const { settings, loggedIn } = useOutletContext<AppContext>();
+  return (
+    <RoomScreen
+      settings={settings}
+      loggedIn={loggedIn}
+      onOpenSettings={() => navigate("/settings")}
+    />
+  );
+}
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -191,6 +206,11 @@ const router = createBrowserRouter([
       { path: "setup", element: <SetupRoute /> },
       { path: "settings", element: <SettingsRoute /> },
       { path: "game", element: <GameRoute /> },
+      { path: "join", element: <JoinScreen /> },
+      { path: "join/:code", element: <JoinScreen /> },
+      { path: "room/:code", element: <RoomRoute /> },
+      { path: "tv", element: <TvScreen /> },
+      { path: "tv/:code", element: <TvScreen /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },

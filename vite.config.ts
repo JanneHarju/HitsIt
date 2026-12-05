@@ -5,7 +5,18 @@ import react from "@vitejs/plugin-react";
 // The port is therefore fixed so the Redirect URI registered in the Spotify Developer Dashboard stays the same.
 export default defineConfig({
   plugins: [react()],
-  server: { host: "127.0.0.1", port: 5173, strictPort: true },
+  server: {
+    host: "127.0.0.1",
+    port: 5173,
+    strictPort: true,
+    proxy: {
+      "/api": {
+        target: "http://127.0.0.1:8787",
+        changeOrigin: true,
+        ws: true,
+      },
+    },
+  },
   preview: { host: "127.0.0.1", port: 5173, strictPort: true },
   test: {
     environment: "node",

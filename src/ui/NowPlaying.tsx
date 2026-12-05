@@ -9,10 +9,11 @@ interface Props {
   status: PlayerStatus;
   playing: boolean;
   progress: Progress | null;
-  output: OutputControl;
-  onToggle: () => void;
-  onRestart: () => void;
-  onVolume: (volume: number) => void;
+  output?: OutputControl;
+  readOnly?: boolean;
+  onToggle?: () => void;
+  onRestart?: () => void;
+  onVolume?: (volume: number) => void;
 }
 
 const formatTime = (ms: number) => {
@@ -62,6 +63,7 @@ export function NowPlaying({
   playing,
   progress,
   output,
+  readOnly = false,
   onToggle,
   onRestart,
   onVolume,
@@ -75,7 +77,7 @@ export function NowPlaying({
         : status === "error"
           ? t("player.unavailable")
           : playing
-            ? output.name
+            ? output?.name
               ? t("player.playingOn", { name: deviceLabel(output.name) })
               : t("player.playing")
             : t("player.paused");
@@ -95,7 +97,7 @@ export function NowPlaying({
       <div className="np-side">
         <span className="np-label">{label}</span>
         {status === "ready" && progress && <ProgressBar progress={progress} />}
-        {status === "ready" && (
+        {!readOnly && status === "ready" && onToggle && onRestart && onVolume && (
           <div className="np-controls">
             <button
               type="button"
@@ -123,7 +125,7 @@ export function NowPlaying({
             />
           </div>
         )}
-        {status === "ready" && (
+        {!readOnly && status === "ready" && output && (
           <div className="np-controls">
             <DevicePicker output={output} />
           </div>

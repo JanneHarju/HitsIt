@@ -1,25 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
 import { BASE_LISTS, catalogCandidates } from "../game/catalog";
-import { deckSizeFor, drawCards, mergeCandidates, sampleDeck, shuffle } from "../game/deck";
+import { deckSizeFor, shuffle } from "../game/deck";
+import { prepareGameDeck } from "../game/prepareDeck";
 import { createGame } from "../game/reducer";
-import type { Candidate } from "../game/types";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
 import logo from "../HtsIt-logo1.png";
-import {
-  createSessionResolver,
-  saveSession,
-  type PlaylistRef,
-  type Session,
-  type Settings,
-} from "../session";
-import {
-  getMyPlaylists,
-  getPlaylistCandidates,
-  getPlaylistInfo,
-  getProfile,
-  parsePlaylistId,
-} from "../spotify/api";
+import { createRoom } from "../multiplayer/api";
+import { unlockAudio } from "../multiplayer/sound";
+import { loadLastRoom, saveRoomCredentials } from "../multiplayer/storage";
+import { saveSession, type PlaylistRef, type Session, type Settings } from "../session";
+import { getMyPlaylists, getPlaylistInfo, getProfile, parsePlaylistId } from "../spotify/api";
 import { isLoggedIn } from "../spotify/auth";
 
 interface Props {
@@ -50,6 +42,11 @@ export function SetupScreen({
   onDiscard,
 }: Props) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [playStyle, setPlayStyle] = useState<"local" | "multiplayer">("local");
+  const [hostParticipates, setHostParticipates] = useState(true);
+  const [hostName, setHostName] = useState(() => settings.playerNames[0] ?? "");
+  const [lastRoom, setLastRoom] = useState(() => loadLastRoom());
   const [ownPlaylists, setOwnPlaylists] = useState<PlaylistRef[]>([]);
   const [playlistUrl, setPlaylistUrl] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -129,10 +126,14 @@ export function SetupScreen({
     });
 
   const validate = (): string | null => {
-    const trimmed = names.map((n) => n.trim());
-    if (trimmed.some((n) => !n)) return t("setup.errors.nameRequired");
-    if (new Set(trimmed.map((n) => n.toLowerCase())).size !== trimmed.length)
-      return t("setup.errors.nameUnique");
+    if (playStyle === "local") {
+      const trimmed = names.map((n) => n.trim());
+      if (trimmed.some((n) => !n)) return t("setup.errors.nameRequired");
+      if (new Set(trimmed.map((n) => n.toLowerCase())).size !== trimmed.length)
+        return t("setup.errors.nameUnique");
+    } else if (hostParticipates && !hostName.trim()) {
+      return t("setup.errors.nameRequired");
+    }
     if (spotify && !loggedIn) return t("setup.errors.needSpotify");
     if (settings.baseListIds.length === 0 && !(spotify && selectedPlaylists.length > 0))
       return t("setup.errors.needSource");
@@ -143,32 +144,49 @@ export function SetupScreen({
     const problem = validate();
     if (problem) return setError(problem);
     setError(null);
+    unlockAudio();
+
+    if (playStyle === "multiplayer") {
+      setBusy(t("setup.multiplayer.creating"));
+      try {
+        const res = await createRoom({
+          hostName: hostName.trim() || t("setup.players.defaultName", { n: 1 }),
+          hostParticipates,
+          mode: settings.mode,
+          checkOriginalYear: settings.checkOriginalYear,
+          settings: {
+            targetCards: settings.targetCards,
+            startTokens: settings.startTokens,
+            finishRound: settings.finishRound,
+            sequentialChallenge: true,
+            testMode: false,
+          },
+        });
+        saveRoomCredentials(res.roomCode, {
+          role: "host",
+          playerId: res.playerId,
+          token: res.hostToken,
+        });
+        navigate(`/room/${res.roomCode}`);
+      } catch (e) {
+        setError(errorText(e));
+        setBusy(null);
+      }
+      return;
+    }
 
     try {
-      const lists: Candidate[][] = [];
-      if (spotify) {
-        for (const playlist of selectedPlaylists) {
-          setBusy(t("setup.busy.fetchingPlaylist", { name: playlist.name }));
-          lists.push(await getPlaylistCandidates(playlist.id));
-        }
-      }
-      // Playlists first so their Spotify URIs are preserved and base lists refine the year.
-      lists.push(catalogCandidates(settings.baseListIds));
-
       const playerCount = names.length;
-      // The deck is sampled anew for each game so that years are distributed evenly.
-      const deck = sampleDeck(
-        mergeCandidates(lists),
-        deckSizeFor(playerCount, settings.targetCards),
-      );
-      if (deck.length < playerCount + 10) {
-        throw new Error(t("setup.errors.deckTooSmall", { count: deck.length }));
-      }
-
       setBusy(t("setup.busy.dealing"));
-      const resolver = createSessionResolver(settings.mode, settings.checkOriginalYear, true);
-      const dealt = await drawCards(deck, resolver, playerCount);
-      if (!dealt) throw new Error(t("setup.errors.dealFailed"));
+      const { deck, startCards } = await prepareGameDeck({
+        mode: settings.mode,
+        checkOriginalYear: settings.checkOriginalYear,
+        baseListIds: settings.baseListIds,
+        playlists: selectedPlaylists,
+        playerCount,
+        targetCards: settings.targetCards,
+        onProgress: setBusy,
+      });
 
       const state = createGame(
         names.map((n) => n.trim()),
@@ -178,8 +196,8 @@ export function SetupScreen({
           finishRound: settings.finishRound,
           testMode: settings.mode === "demo",
         },
-        dealt.deck,
-        dealt.cards,
+        deck,
+        startCards,
       );
       const session: Session = {
         mode: settings.mode,
@@ -208,6 +226,41 @@ export function SetupScreen({
         </h1>
         <p>{t("setup.intro", { count: settings.targetCards })}</p>
       </header>
+
+      {lastRoom && (
+        <section className="panel resume">
+          <div>
+            <strong>{t("setup.multiplayer.resumeTitle", { code: lastRoom.code })}</strong>
+            <span>
+              {lastRoom.creds.role === "host"
+                ? t("setup.multiplayer.resumeHost")
+                : t("setup.multiplayer.resumePlayer")}
+            </span>
+          </div>
+          <div className="actions">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                unlockAudio();
+                navigate(`/room/${lastRoom.code}`);
+              }}
+            >
+              {t("setup.multiplayer.rejoin")}
+            </button>
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => {
+                saveRoomCredentials(lastRoom.code, null);
+                setLastRoom(null);
+              }}
+            >
+              {t("setup.resume.discard")}
+            </button>
+          </div>
+        </section>
+      )}
 
       {resume && (
         <section className="panel resume">
@@ -238,6 +291,41 @@ export function SetupScreen({
           </div>
         </section>
       )}
+
+      <section className="panel">
+        <h2>{t("setup.multiplayer.heading")}</h2>
+        <div className="play-style-row">
+          <div className="segmented">
+            <button
+              type="button"
+              className={playStyle === "local" ? "on" : ""}
+              onClick={() => setPlayStyle("local")}
+            >
+              {t("setup.multiplayer.local")}
+            </button>
+            <button
+              type="button"
+              className={playStyle === "multiplayer" ? "on" : ""}
+              onClick={() => setPlayStyle("multiplayer")}
+            >
+              {t("setup.multiplayer.phones")}
+            </button>
+          </div>
+          <div className="play-style-links">
+            <button type="button" className="secondary" onClick={() => navigate("/join")}>
+              {t("setup.multiplayer.joinGame")}
+            </button>
+            <button type="button" className="secondary" onClick={() => navigate("/tv")}>
+              {t("setup.multiplayer.tvMode")}
+            </button>
+          </div>
+        </div>
+        <p className="muted">
+          {playStyle === "local"
+            ? t("setup.multiplayer.localHelp")
+            : t("setup.multiplayer.phonesHelp")}
+        </p>
+      </section>
 
       {error && (
         <div className="notice" role="alert">
@@ -324,49 +412,80 @@ export function SetupScreen({
 
       <section className="panel">
         <h2>{t("setup.players.heading")}</h2>
-        <div className="players">
-          {names.map((name, i) => (
-            <div key={i} className="row">
-              <input
-                type="text"
-                value={name}
-                maxLength={20}
-                onChange={(e) => setName(i, e.target.value)}
-                aria-label={t("setup.players.nameLabel", { n: i + 1 })}
-              />
+        {playStyle === "local" ? (
+          <>
+            <div className="players">
+              {names.map((name, i) => (
+                <div key={i} className="row">
+                  <input
+                    type="text"
+                    value={name}
+                    maxLength={20}
+                    onChange={(e) => setName(i, e.target.value)}
+                    aria-label={t("setup.players.nameLabel", { n: i + 1 })}
+                  />
+                  <button
+                    type="button"
+                    className="ghost"
+                    disabled={names.length <= 2}
+                    onClick={() => onUpdate({ playerNames: names.filter((_, j) => j !== i) })}
+                    aria-label={t("setup.players.remove", { name })}
+                  >
+                    ✕
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className="row">
+              <button
+                type="button"
+                className="secondary"
+                disabled={names.length >= MAX_PLAYERS}
+                onClick={() =>
+                  onUpdate({
+                    playerNames: [
+                      ...names,
+                      t("setup.players.defaultName", { n: names.length + 1 }),
+                    ],
+                  })
+                }
+              >
+                {t("setup.players.add")}
+              </button>
               <button
                 type="button"
                 className="ghost"
-                disabled={names.length <= 2}
-                onClick={() => onUpdate({ playerNames: names.filter((_, j) => j !== i) })}
-                aria-label={t("setup.players.remove", { name })}
+                onClick={() => onUpdate({ playerNames: shuffle(names) })}
               >
-                ✕
+                {t("setup.players.shuffle")}
               </button>
             </div>
-          ))}
-        </div>
-        <div className="row">
-          <button
-            type="button"
-            className="secondary"
-            disabled={names.length >= MAX_PLAYERS}
-            onClick={() =>
-              onUpdate({
-                playerNames: [...names, t("setup.players.defaultName", { n: names.length + 1 })],
-              })
-            }
-          >
-            {t("setup.players.add")}
-          </button>
-          <button
-            type="button"
-            className="ghost"
-            onClick={() => onUpdate({ playerNames: shuffle(names) })}
-          >
-            {t("setup.players.shuffle")}
-          </button>
-        </div>
+          </>
+        ) : (
+          <>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={hostParticipates}
+                onChange={(e) => setHostParticipates(e.target.checked)}
+              />
+              {t("room.hostParticipates")}
+            </label>
+            {hostParticipates && (
+              <div className="row">
+                <input
+                  type="text"
+                  value={hostName}
+                  maxLength={24}
+                  onChange={(e) => setHostName(e.target.value)}
+                  placeholder={t("setup.players.defaultName", { n: 1 })}
+                  aria-label={t("room.hostNameLabel")}
+                />
+              </div>
+            )}
+            <p className="muted">{t("setup.multiplayer.lobbyHint")}</p>
+          </>
+        )}
       </section>
 
       <section className="panel">
@@ -409,7 +528,10 @@ export function SetupScreen({
 
       <div className="actions center">
         <button type="button" className="primary big" disabled={!!busy} onClick={start}>
-          {busy ?? t("setup.start", { count: estimatedTracks })}
+          {busy ??
+            (playStyle === "multiplayer"
+              ? t("setup.multiplayer.createRoom")
+              : t("setup.start", { count: estimatedTracks }))}
         </button>
       </div>
     </div>

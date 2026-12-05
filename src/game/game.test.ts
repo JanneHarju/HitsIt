@@ -10,10 +10,12 @@ import {
   sampleDeck,
   shuffle,
 } from "./deck";
+import { toPublicGameView } from "./publicView";
 import {
   activePlayer,
   computeOutcome,
   createGame,
+  currentChallengerId,
   gameReducer,
   type Action,
   type GameState,
@@ -656,5 +658,74 @@ describe("pakka", () => {
         await createCardResolver({})(candidate("Demo", "x", { year: 1984, trusted: true })),
       ).toMatchObject({ year: 1984, uri: undefined });
     });
+  });
+});
+
+describe("moninpeli ja julkinen näkymä", () => {
+  it("muodostaa haastojonon vuorojärjestyksessä ja siirtyy automaattisesti paljastukseen", () => {
+    let game = newGame(["A", "B", "C", "D"], [1980, 1990, 2000, 2010], {
+      sequentialChallenge: true,
+      startTokens: 1,
+    });
+    // Remove tokens from C (id 2) so queue should only contain [1, 3].
+    game = {
+      ...game,
+      players: game.players.map((p) => (p.id === 2 ? { ...p, tokens: 0 } : p)),
+    };
+    game = withCard(game, card(1985));
+    game = run(game, { type: "SELECT_SLOT", slot: 0 }, { type: "LOCK_SLOT" });
+
+    expect(game.phase).toBe("challenge");
+    expect(game.turn?.challengeQueue).toEqual([1, 3]);
+    expect(currentChallengerId(game)).toBe(1);
+
+    // Out-of-order challenger (3) is ignored in sequential mode.
+    expect(run(game, { type: "SET_CHALLENGE", playerId: 3, slot: 1 }).turn?.challenges).toEqual([]);
+    expect(run(game, { type: "PASS_CHALLENGE", playerId: 3 }).turn?.challengeQueue).toEqual([1, 3]);
+
+    // Player 1 challenges slot 1 -> turn moves to player 3.
+    game = run(game, { type: "SET_CHALLENGE", playerId: 1, slot: 1 });
+    expect(game.phase).toBe("challenge");
+    expect(currentChallengerId(game)).toBe(3);
+
+    // Player 3 passes -> queue empty -> auto-reveals.
+    game = run(game, { type: "PASS_CHALLENGE", playerId: 3 });
+    expect(game.phase).toBe("reveal");
+    expect(game.players[1].tokens).toBe(0);
+    expect(game.players[3].tokens).toBe(1);
+  });
+
+  it("ohittaa jumittuneen haastajan ja paljastaa kun jono tyhjenee", () => {
+    let game = newGame(["A", "B", "C"], [1980, 1990, 2000], { sequentialChallenge: true });
+    game = withCard(game, card(1985));
+    game = run(game, { type: "SELECT_SLOT", slot: 0 }, { type: "LOCK_SLOT" });
+    expect(currentChallengerId(game)).toBe(1);
+
+    game = run(game, { type: "SKIP_CHALLENGER" });
+    expect(game.phase).toBe("challenge");
+    expect(currentChallengerId(game)).toBe(2);
+
+    game = run(game, { type: "SKIP_CHALLENGER" });
+    expect(game.phase).toBe("reveal");
+  });
+
+  it("piilottaa pakan ja kappaleen tiedot julkisessa näkymässä ennen paljastusta", () => {
+    let game = newGame(["A", "B"], [1980, 1990], { sequentialChallenge: true });
+    game = {
+      ...game,
+      deck: [{ key: "secret", title: "Secret Song", artist: "Secret", year: 1977 }],
+    };
+    game = withCard(game, card(1985));
+
+    const placingView = toPublicGameView(game);
+    expect("deck" in placingView).toBe(false);
+    expect(placingView.turn?.card).toBeNull();
+
+    game = run(game, { type: "SELECT_SLOT", slot: 0 }, { type: "LOCK_SLOT" });
+    expect(toPublicGameView(game).turn?.card).toBeNull();
+
+    game = run(game, { type: "PASS_CHALLENGE", playerId: 1 });
+    expect(game.phase).toBe("reveal");
+    expect(toPublicGameView(game).turn?.card).toMatchObject({ title: "Song 1985", year: 1985 });
   });
 });

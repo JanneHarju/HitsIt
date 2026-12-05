@@ -26,6 +26,8 @@ export interface Turn {
   card: Card;
   slot: number | null;
   challenges: Challenge[];
+  /** Remaining eligible challengers in turn order (used in sequential multiplayer mode). */
+  challengeQueue: number[];
   titleOk: boolean;
   artistOk: boolean;
   yearOverride?: number;
@@ -73,6 +75,8 @@ export type Action =
   | { type: "REDRAW" }
   | { type: "SET_CHALLENGE"; playerId: number; slot: number }
   | { type: "CLEAR_CHALLENGE"; playerId: number }
+  | { type: "PASS_CHALLENGE"; playerId: number }
+  | { type: "SKIP_CHALLENGER" }
   | { type: "REVEAL" }
   | { type: "TOGGLE_GUESS"; field: "title" | "artist" }
   | { type: "SET_YEAR"; year: number | undefined }
@@ -87,19 +91,58 @@ export interface Outcome {
   tokenEarned: boolean;
 }
 
-export function activePlayer(state: GameState): Player {
+export interface GameStateLike {
+  settings: GameSettings;
+  players: Player[];
+  phase: Phase;
+  round: number;
+  turnIndex: number;
+  turn: {
+    card: Card | null;
+    slot: number | null;
+    challenges: Challenge[];
+    challengeQueue: number[];
+    titleOk: boolean;
+    artistOk: boolean;
+    yearOverride?: number;
+  } | null;
+}
+
+export function activePlayer(state: Pick<GameStateLike, "players" | "turnIndex">): Player {
   return state.players[state.turnIndex];
 }
 
-export function canChallenge(state: GameState, playerId: number): boolean {
+export function canChallenge(
+  state: Pick<GameStateLike, "players" | "turnIndex">,
+  playerId: number,
+): boolean {
   const player = state.players.find((p) => p.id === playerId);
   return !!player && player.id !== activePlayer(state).id && player.tokens > 0;
 }
 
+export function currentChallengerId(state: GameStateLike): number | null {
+  if (state.phase !== "challenge" || !state.turn || !state.settings.sequentialChallenge) {
+    return null;
+  }
+  return state.turn.challengeQueue[0] ?? null;
+}
+
+function buildChallengeQueue(state: GameState): number[] {
+  const n = state.players.length;
+  const queue: number[] = [];
+  for (let offset = 1; offset < n; offset++) {
+    const candidate = state.players[(state.turnIndex + offset) % n];
+    if (canChallenge(state, candidate.id)) {
+      queue.push(candidate.id);
+    }
+  }
+  return queue;
+}
+
 /** Challengers are ordered by turn order after the active player; the first correct guess wins the card. */
-export function computeOutcome(state: GameState): Outcome | null {
+export function computeOutcome(state: GameStateLike): Outcome | null {
   const turn = state.turn;
-  if (!turn || turn.slot === null) return null;
+  if (!turn || turn.slot === null || !turn.card) return null;
   const active = activePlayer(state);
   const year = turn.yearOverride ?? turn.card.year;
   const n = state.players.length;
@@ -134,6 +177,7 @@ function toReveal(state: GameState): GameState {
   return {
     ...state,
     phase: "reveal",
+    turn: { ...state.turn, challengeQueue: [] },
     players: state.players.map((p) => (paying.has(p.id) ? { ...p, tokens: p.tokens - 1 } : p)),
   };
 }
@@ -190,16 +234,28 @@ function removePlayer(state: GameState, playerId: number): GameState {
   }
 
   if (index !== state.turnIndex) {
+    const challengeQueue = state.turn
+      ? state.turn.challengeQueue.filter((id) => id !== playerId)
+      : [];
     const turn = state.turn && {
       ...state.turn,
       challenges: state.turn.challenges.filter((c) => c.playerId !== playerId),
+      challengeQueue,
     };
-    return {
+    const next: GameState = {
       ...state,
       players,
       turn,
       turnIndex: index < state.turnIndex ? state.turnIndex - 1 : state.turnIndex,
     };
+    if (
+      state.phase === "challenge" &&
+      state.settings.sequentialChallenge &&
+      challengeQueue.length === 0
+    ) {
+      return toReveal(next);
+    }
+    return next;
   }
 
   // Active player leaves: the in-progress turn is discarded and the turn moves to the next player.
@@ -283,7 +339,14 @@ export function gameReducer(state: GameState, action: Action): GameState {
         ...state,
         phase: "placing",
         deck: action.deck,
-        turn: { card: action.card, slot: null, challenges: [], titleOk: false, artistOk: false },
+        turn: {
+          card: action.card,
+          slot: null,
+          challenges: [],
+          challengeQueue: [],
+          titleOk: false,
+          artistOk: false,
+        },
       };
 
     case "DECK_EMPTY":
@@ -299,13 +362,19 @@ export function gameReducer(state: GameState, action: Action): GameState {
 
     case "LOCK_SLOT": {
       if (state.phase !== "placing" || !state.turn || state.turn.slot === null) return state;
-      const someoneCanChallenge = state.players.some((p) => canChallenge(state, p.id));
-      return someoneCanChallenge ? { ...state, phase: "challenge" } : toReveal(state);
+      const challengeQueue = buildChallengeQueue(state);
+      return challengeQueue.length > 0
+        ? { ...state, phase: "challenge", turn: { ...state.turn, challengeQueue } }
+        : toReveal(state);
     }
 
     case "UNLOCK_SLOT":
       if (state.phase !== "challenge" || !state.turn) return state;
-      return { ...state, phase: "placing", turn: { ...state.turn, challenges: [] } };
+      return {
+        ...state,
+        phase: "placing",
+        turn: { ...state.turn, challenges: [], challengeQueue: [] },
+      };
 
     case "SKIP_CARD": {
       if (state.phase !== "placing" || activePlayer(state).tokens < 1) return state;
@@ -326,18 +395,27 @@ export function gameReducer(state: GameState, action: Action): GameState {
     case "SET_CHALLENGE": {
       if (state.phase !== "challenge" || !state.turn) return state;
       if (!canChallenge(state, action.playerId)) return state;
+      if (state.settings.sequentialChallenge && state.turn.challengeQueue[0] !== action.playerId) {
+        return state;
+      }
       const max = activePlayer(state).timeline.length;
       if (action.slot < 0 || action.slot > max) return state;
       const others = state.turn.challenges.filter((c) => c.playerId !== action.playerId);
       const taken = state.turn.slot === action.slot || others.some((c) => c.slot === action.slot);
       if (taken) return state;
-      return {
+      const challengeQueue = state.turn.challengeQueue.filter((id) => id !== action.playerId);
+      const next: GameState = {
         ...state,
         turn: {
           ...state.turn,
           challenges: [...others, { playerId: action.playerId, slot: action.slot }],
+          challengeQueue,
         },
       };
+      if (state.settings.sequentialChallenge && challengeQueue.length === 0) {
+        return toReveal(next);
+      }
+      return next;
     }
 
     case "CLEAR_CHALLENGE":
@@ -349,6 +427,32 @@ export function gameReducer(state: GameState, action: Action): GameState {
           challenges: state.turn.challenges.filter((c) => c.playerId !== action.playerId),
         },
       };
+
+    case "PASS_CHALLENGE": {
+      if (state.phase !== "challenge" || !state.turn) return state;
+      if (state.settings.sequentialChallenge && state.turn.challengeQueue[0] !== action.playerId) {
+        return state;
+      }
+      if (!state.turn.challengeQueue.includes(action.playerId)) return state;
+      const challengeQueue = state.turn.challengeQueue.filter((id) => id !== action.playerId);
+      const next: GameState = {
+        ...state,
+        turn: { ...state.turn, challengeQueue },
+      };
+      return challengeQueue.length === 0 ? toReveal(next) : next;
+    }
+
+    case "SKIP_CHALLENGER": {
+      if (state.phase !== "challenge" || !state.turn || state.turn.challengeQueue.length === 0) {
+        return state;
+      }
+      const challengeQueue = state.turn.challengeQueue.slice(1);
+      const next: GameState = {
+        ...state,
+        turn: { ...state.turn, challengeQueue },
+      };
+      return challengeQueue.length === 0 ? toReveal(next) : next;
+    }
 
     case "REVEAL":
       return state.phase === "challenge" ? toReveal(state) : state;
