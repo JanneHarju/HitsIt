@@ -204,6 +204,7 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
           targetCards: settings.targetCards,
           startTokens: settings.startTokens,
           finishRound: settings.finishRound,
+          testMode: settings.mode === "demo",
         },
         dealt.deck,
         dealt.cards,

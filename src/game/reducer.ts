@@ -254,7 +254,7 @@ export function createGame(
       id,
       name: name.trim(),
       tokens: settings.startTokens,
-      timeline: id === 0 ? TEMP_TEST_CARDS : [startCards[id]], // TEMP
+      timeline: id === 0 && settings.testMode ? TEMP_TEST_CARDS : [startCards[id]], // TEMP
     })),
     deck,
     phase: "ready",
