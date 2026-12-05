@@ -1,0 +1,115 @@
+# Christmas songs in Finnish and English popular in Finland. Line: Title | Artist | Original release year
+# Traditional & classic Finnish Christmas songs
+Kulkuset | Henry Theel | 1948
+Petteri Punakuono | Olavi Virta | 1952
+Tonttujen jouluyö | Kipparikvartetti | 1953
+Jouluyö, juhlayö | Mauno Kuusisto | 1958
+En etsi valtaa loistoa | Mauno Kuusisto | 1959
+Kun joulupukki suukon sai | Brita Koivunen | 1959
+Pikkuoravien joululaulu | Saukki & Pikkuoravat | 1959
+Talven ihmemaa | Laila Kinnunen | 1960
+Jollei jouluna ole lunta | Vieno Kekkonen | 1961
+Sinivuorten yö | Polyteknikkojen Kuoro | 1971
+Enkeli taivaan | Tapiolan kuoro | 1973
+Arkihuolesi kaikki heitä | Tapiolan kuoro | 1973
+Kilisee, kilisee kulkunen | Tapiolan kuoro | 1973
+No onkos tullut kesä | Tapiolan kuoro | 1973
+Joulukirkkoon | Tapiolan kuoro | 1973
+Koska meillä on joulu | Tapiolan kuoro | 1973
+Sylvian joululaulu | Ylioppilaskunnan Laulajat | 1973
+Me käymme joulun viettohon | Ylioppilaskunnan Laulajat | 1973
+Kun joulu on | Ylioppilaskunnan Laulajat | 1973
+Joulupukki, Joulupukki | Ylioppilaskunnan Laulajat | 1973
+Joulumaa | Katri Helena | 1978
+Sika | Juice Leskinen Slam | 1980
+On jouluyö, nyt laulaa saa | Hassisen Kone | 1981
+Maa on niin kaunis | Vesa-Matti Loiri | 1988
+Varpunen jouluaamuna | Vesa-Matti Loiri | 1988
+Sydämeeni joulun teen | Vesa-Matti Loiri | 1988
+Tonttu | Vesa-Matti Loiri | 1988
+Joulun kellot | Vesa-Matti Loiri | 1988
+Valkea joulu | Vesa-Matti Loiri | 1988
+Tähti tähdistä kirkkain | Vesa-Matti Loiri | 1988
+Jossain on kai vielä joulu | Leevi and the Leavings | 1990
+Tule joulu kultainen | Arja Koriseva | 1991
+Reippahasti käypi askeleet | Ti-Ti Nalle | 1992
+Tonttupolkka | Fröbelin Palikat | 2000
+Tiernapojat | Timo Rautiainen & Trio Niskalaukaus | 2002
+Heinillä härkien kaukalon | Rajaton | 2003
+Joulupukki matkaan jo käy | Mamba | 2003
+Yhden enkelin unelma | Tarja Turunen | 2004
+Lämmin lumi peittää maan | Antti Tuisku | 2005
+Henkäys ikuisuudesta | Tarja Turunen | 2006
+Hei mummo | Suvi Teräsniska | 2007
+Hei kuuraparta | Jani Wickholm | 2008
+Taivas sylissäni | Suvi Teräsniska | 2009
+Ave Maria | Jarkko Ahola | 2012
+Joulupuu on rakennettu | Club For Five | 2013
+Tulkoon joulu | Raskasta Joulua | 2013
+Konsta Jylhän joululaulu | Paula Koivuniemi | 2013
+Tule meille jouluksi | Jenni Vartiainen | 2013
+Pikkuinen tonttu | Fröbelin Palikat | 2016
+Joulu on taas | Fröbelin Palikat | 2016
+Joulun kanssas jaan | Haloo Helsinki! | 2017
+Kirje joulupukille | Vesala | 2022
+
+# English-language Christmas classics and hits popular in Finland
+White Christmas | Bing Crosby | 1942
+Have Yourself a Merry Little Christmas | Frank Sinatra | 1947
+Santa Baby | Eartha Kitt | 1953
+Jingle Bell Rock | Bobby Helms | 1957
+Jingle Bells | Frank Sinatra | 1957
+Blue Christmas | Elvis Presley | 1957
+Rockin' Around the Christmas Tree | Brenda Lee | 1958
+Run Rudolph Run | Chuck Berry | 1958
+Let It Snow! Let It Snow! Let It Snow! | Dean Martin | 1959
+Baby, It's Cold Outside | Dean Martin | 1959
+Silent Night | Nat King Cole | 1960
+The Christmas Song (Merry Christmas to You) | Nat King Cole | 1961
+Winter Wonderland | Bing Crosby | 1962
+It's the Most Wonderful Time of the Year | Andy Williams | 1963
+Christmas (Baby Please Come Home) | Darlene Love | 1963
+Sleigh Ride | The Ronettes | 1963
+Frosty the Snowman | The Ronettes | 1963
+Little Saint Nick | The Beach Boys | 1963
+A Holly Jolly Christmas | Burl Ives | 1965
+Happy Xmas (War Is Over) | John Lennon | 1971
+Step Into Christmas | Elton John | 1973
+Merry Xmas Everybody | Slade | 1973
+I Wish It Could Be Christmas Everyday | Wizzard | 1973
+Lonely This Christmas | Mud | 1974
+I Believe in Father Christmas | Greg Lake | 1975
+Please Come Home for Christmas | Eagles | 1978
+Mary's Boy Child / Oh My Lord | Boney M. | 1978
+Wonderful Christmastime | Paul McCartney | 1979
+We Wish You a Merry Christmas | John Denver & The Muppets | 1979
+Stop the Cavalry | Jona Lewie | 1980
+Santa Claus Is Comin' to Town | Bruce Springsteen | 1981
+2000 Miles | Pretenders | 1983
+Last Christmas | Wham! | 1984
+Do They Know It's Christmas? | Band Aid | 1984
+Thank God It's Christmas | Queen | 1984
+Merry Christmas Everyone | Shakin' Stevens | 1985
+Driving Home for Christmas | Chris Rea | 1986
+Fairytale of New York | The Pogues | 1987
+All I Want for Christmas Is You | Mariah Carey | 1994
+O Holy Night | Céline Dion | 1998
+Walking in the Air | Nightwish | 1999
+My Only Wish (This Year) | Britney Spears | 2000
+Where Are You Christmas? | Faith Hill | 2000
+Shake Up Christmas | Train | 2010
+Christmas Lights | Coldplay | 2010
+It's Beginning to Look a Lot Like Christmas | Michael Bublé | 2011
+Mistletoe | Justin Bieber | 2011
+Underneath the Tree | Kelly Clarkson | 2013
+One More Sleep | Leona Lewis | 2013
+Santa Tell Me | Ariana Grande | 2014
+Deck the Halls | Pentatonix | 2017
+Snowman | Sia | 2017
+Santa's Coming for Us | Sia | 2017
+You Make It Feel Like Christmas | Gwen Stefani & Blake Shelton | 2017
+Cozy Little Christmas | Katy Perry | 2018
+Christmas Tree Farm | Taylor Swift | 2019
+Christmas Without You | Ava Max | 2020
+Merry Christmas | Ed Sheeran & Elton John | 2021
+DJ Play a Christmas Song | Cher | 2023

@@ -270,6 +270,7 @@ const en: Shape<typeof fi> = {
       dance: "Disco, dance and electronic",
       hiphop: "Hip hop and R&B",
       iskelma: "Iskelmä and tango (Finnish schlager)",
+      christmas: "Christmas songs (Finnish and English)",
       classic: "Classics (original hit list, years verified)",
     },
   },

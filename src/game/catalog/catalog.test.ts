@@ -62,6 +62,59 @@ describe("pohjalistat", () => {
     }
   });
 
+  it("joululista sisältää riittävästi kappaleita ja kaikki vaaditut joululaulut", () => {
+    const christmas = catalogCandidates(["christmas"]);
+    expect(christmas.length).toBeGreaterThan(50);
+    const titles = new Set(christmas.map((c) => c.title));
+    for (const required of [
+      "Maa on niin kaunis",
+      "Varpunen jouluaamuna",
+      "Sylvian joululaulu",
+      "Jouluyö, juhlayö",
+      "Heinillä härkien kaukalon",
+      "Enkeli taivaan",
+      "Arkihuolesi kaikki heitä",
+      "En etsi valtaa loistoa",
+      "Me käymme joulun viettohon",
+      "Kilisee, kilisee kulkunen",
+      "Sydämeeni joulun teen",
+      "Taivas sylissäni",
+      "Tulkoon joulu",
+      "Joulumaa",
+      "Jossain on kai vielä joulu",
+      "Joulun kanssas jaan",
+      "Tonttujen jouluyö",
+      "Tonttupolkka",
+      "Pikkuinen tonttu",
+      "Joulupukki matkaan jo käy",
+      "Kun joulupukki suukon sai",
+      "Hei kuuraparta",
+      "Petteri Punakuono",
+      "Joulu on taas",
+      "Joulupuu on rakennettu",
+      "Reippahasti käypi askeleet",
+      "No onkos tullut kesä",
+      "Jollei jouluna ole lunta",
+      "Sinivuorten yö",
+      "All I Want for Christmas Is You",
+      "Last Christmas",
+      "Santa Tell Me",
+      "Underneath the Tree",
+      "Rockin' Around the Christmas Tree",
+      "Jingle Bell Rock",
+      "White Christmas",
+      "Let It Snow! Let It Snow! Let It Snow!",
+      "It's Beginning to Look a Lot Like Christmas",
+      "Jingle Bells",
+      "Silent Night",
+      "We Wish You a Merry Christmas",
+      "Deck the Halls",
+      "O Holy Night",
+    ]) {
+      expect(titles.has(required), required).toBe(true);
+    }
+  });
+
   it("yhdistää päällekkäiset listat ja ohittaa tuntemattomat tunnisteet", () => {
     const fi = catalogCandidates(["fi"]).length;
     const rock = catalogCandidates(["rock"]).length;

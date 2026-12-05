@@ -266,6 +266,7 @@ const fi = {
       dance: "Disco, tanssi ja elektroninen",
       hiphop: "Hip hop ja R&B",
       iskelma: "Iskelmä ja tango",
+      christmas: "Joululaulut (suomi ja englanti)",
       classic: "Klassikot (alkuperäinen hittilista, vuodet tarkistettu)",
     },
   },

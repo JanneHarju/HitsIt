@@ -16,29 +16,33 @@ x9. initial commit
 x10. kappaleen progressbar jota ei voi kelata mutta indikoi kappaleen etenemisen
 x12. mobiili käyttöliittymä. kortit ylhäältä alas kenties?
 x13. riskianalyysi plagioinnista
+x16. sovelluksen julkaisu jonnekkin nettiin tarjolle ja samalla ohjeiden päivitys vastaamaan tätä muutosta.
+    * ota huomioon kohdan 23 suunnitelmat
 x17. kieleistys: englanti, suomi
 x18. muokkaa window.confirm käyttämään jotain omaa modaalia nyt tuo hieman rikkoo UXsää
 x19. Muuta nimi johonkin muuhun. esimerkiksi HitsIt
 x20. puske koodit firman githubiin
 x21. lisää kuvia readme.md:hen
+24. tee manifest.json jotta sen saa "asennettua" niin kuin sovelluksen
 
 11. some integrointi?
 14. reduxi mahdollisesti käyttöön?
 15. paketoida sovellus johonkin monialusta tukeen
-16. sovelluksen julkaisu jonnekkin nettiin tarjolle ja samalla ohjeiden päivitys vastaamaan tätä muutosta.
-    * ota huomioon kohdan 23 suunnitelmat
 22. tee joululaulu lista jossa kappaleita jotka suomalaiset tunnistaa(suomalaisia, englanninkielisiä ja mahdolliseti espanja(felsih navidat)
-23. suunnittele minkälainen infra pitää olla minimissään jos haluaa että yksi käyttäjä hostaa pelin ja muut käyttäjät lukee
-    omalla puhelimella hostaajan näytetyn QR koodin tai 6 merkkinen random koodi ja liittyy sen avulla peliin
-    * peli etenisi siten että hostaaja päättää tekeekö yksin hostattavan(nykyinen) vai uuden mallinen jossa kaikki QR koodin/koodin omaavat
-    * voi liittyä peliin. Tämän jälkeen hostaaja aloittaa pelin jonka flow on muuten samanlainen kun nykyinen mutta pelaajat itse 
-    pystyy valitsemaan aikajanalla oikean kohdan.
+23. Olen miettinyt jos tämän sovelluksen julkaisisi johonkin palveluun tarjolle nykyisellään, mutta olen myös miettinyt josko sovelluksen toimintaa hieman 
+    laajentaisi myöhemmin. Alustan päätöksessä tulisi huomioida mahdolliset tulevaisuuden tarpeet. 
+    Mikä olisi hyvä ja halpa alusta tähän tarpeeseen. Alkuun ei tarvitse olla omaa domainia. Tässä vielä lista asioista joita ehkä toteutetaan myöhemmin.
+    suunnittele minkälainen infra pitää olla minimissään jos haluaa että yksi käyttäjä hostaa pelin ja muut käyttäjät lukee
+    omalla puhelimella hostaajan näyttämän QR koodin tai 6 merkkinen random koodin ja liittyy sen avulla peliin
+    * peli etenisi siten että hostaaja päättää hallitseeko hän yksin pelin etenemistä(nykyinen) vai uuden mallinen jossa kaikki QR koodin/koodin omaavat voi liittyä peliin. Tämän jälkeen hostaaja aloittaa pelin jonka flow on muuten samanlainen kun nykyinen mutta pelaajat itse pystyy valitsemaan aikajanalla oikean kohdan.
     * Valinnan jälkeen haastamista tarjotaan kaikille osallistujille joilla on kiviä jäljellä yksitellen oikeassa järjestyksessä.
     * musiikkia edelleen hallitsee vain hostaaja. hostaaja itse pitää pystyä kuitenkin osallistumaan itsekkin kisaan. 
     * Pitää siis pystyä tekemään siten että pitää estää spotifyä ilmoittamasta hostaajalle että nyt soi tämä kappale. jos sellaista edes tapahtuu kun hallitaan APIn kautta puhelimen Spotifyä.
     * hostaaja on ainoa joka pystyy poistamaan pelaajan, lopettamaan pelin, aloittamaan pelin
-    * kun muut kuin hostaajat refreshaavat sivun niin sen pitää osata aina palata oikeaan tilaan eli peli tilaan. ei niin kuin nyt että refreshistä palataan aina alku sivulle
-    * Olisi hyvä jos pelin etenemistä kokonaisuudessaan pystyisi näyttämään vaikka televisiosta käsin. Miten tämä onnistuu? selaimella sivulle ja valitaan spektator moodi ja syötetään sama peli koodi kuin osallistujatkin?
-    * pelitilan pitää siis synkautua osallistujien kesken taustalla jatkuvasti. aina kun yksi esimerkiksi haastaa tai kieltäytyy haastosta niin tieto
-    pitää päivittyä kaikille muille jotta esimerkiksi seuraava haasto vuorossa tietää tehdä oman valintansa. Ääni merkki aina kun on sinun vuoro tehdä jotain?
+    * kun muut kuin hostaajat refreshaavat sivun niin sen pitää osata aina palata oikeaan tilaan eli peli tilaan.
+    * Olisi hyvä jos pelin etenemistä kokonaisuudessaan pystyisi näyttämään vaikka televisiosta käsin. Miten tämä onnistuu? selaimella sivulle ja valitaan spektator moodi ja syötetään sama peli koodi kuin osallistujatkin? Jos siis hostaaja itsekkin käyttää sovellusta kännykällä.
+    * pelitilan pitää siis synkautua osallistujien kesken taustalla jatkuvasti. aina kun yksi esimerkiksi haastaa tai kieltäytyy haastosta niin tieto pitää päivittyä kaikille muille jotta esimerkiksi seuraava haastovuorossa tietää tehdä oman valintansa. Ääni merkki aina kun on osallistujan oma vuoro tehdä jotain?
     * tälläinen peli arkkitehtuuri pitää siis ottaa huomioon kun valitaan missä peliä jaetaan. Ei app store eikä play kauppa.
+
+    
+

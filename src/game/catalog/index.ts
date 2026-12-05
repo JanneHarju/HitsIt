@@ -1,6 +1,7 @@
 import { builtinCandidates } from "../builtinTracks";
 import { candidateKey, mergeCandidates } from "../deck";
 import type { Candidate } from "../types";
+import christmasText from "./christmas.txt?raw";
 import enDanceText from "./en-dance.txt?raw";
 import enHiphopText from "./en-hiphop.txt?raw";
 import enPopText from "./en-pop.txt?raw";
@@ -42,6 +43,7 @@ const enPop = parseTracks(enPopText);
 const enDance = parseTracks(enDanceText);
 const enHiphop = parseTracks(enHiphopText);
 const other = parseTracks(otherText);
+const christmas = parseTracks(christmasText);
 
 const finnish = [fiRock, fiPop, fiIskelma, fiHiphop];
 const english = [enRock, enPop, enDance, enHiphop];
@@ -57,6 +59,7 @@ export const BASE_LISTS: readonly BaseList[] = [
   { id: "dance", tracks: enDance },
   { id: "hiphop", tracks: mergeCandidates([fiHiphop, enHiphop]) },
   { id: "iskelma", tracks: fiIskelma },
+  { id: "christmas", tracks: christmas },
   { id: "classic", tracks: builtinCandidates() },
 ];
 
