@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg-glow" cx="35%" cy="25%" r="75%">
+      <stop offset="0%" stop-color="#3b1f6e" />
+      <stop offset="65%" stop-color="#1c1130" />
+      <stop offset="100%" stop-color="#12091f" />
+    </radialGradient>
+    <linearGradient id="card-cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#29d3ff" />
+      <stop offset="100%" stop-color="#1496e6" />
+    </linearGradient>
+    <linearGradient id="card-pink" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff4fa3" />
+      <stop offset="100%" stop-color="#ff7e5f" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg-glow)" />
+
+  <!-- Back cyan card -->
+  <rect
+    x="108"
+    y="132"
+    width="216"
+    height="256"
+    rx="28"
+    fill="url(#card-cyan)"
+    transform="rotate(-18 216 260)"
+  />
+
+  <!-- Front pink-coral card -->
+  <rect
+    x="164"
+    y="122"
+    width="230"
+    height="272"
+    rx="30"
+    fill="url(#card-pink)"
+    transform="rotate(8 279 258)"
+  />
+
+  <!-- Vinyl-note glyph inside front card -->
+  <g transform="rotate(8 279 258)">
+    <!-- Note stem & flag -->
+    <path
+      d="M294 176 L294 294 M294 176 L354 196 L354 228 L294 208 Z"
+      fill="#12091f"
+      stroke="#12091f"
+      stroke-width="20"
+      stroke-linejoin="round"
+      stroke-linecap="round"
+    />
+    <!-- Vinyl note head -->
+    <circle cx="256" cy="296" r="46" fill="#12091f" />
+    <circle cx="256" cy="296" r="16" fill="#f4efff" />
+    <circle cx="256" cy="296" r="6" fill="#12091f" />
+  </g>
+</svg>
