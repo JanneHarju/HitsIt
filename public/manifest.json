@@ -1,8 +1,8 @@
 {
-  "name": "HitsIt – arvaa vuosi",
+  "name": "HitsIt – guess the year",
   "short_name": "HitsIt",
-  "description": "Musiikkitietopeli: kuuntele kappale ja arvaa julkaisuvuosi aikajanalle.",
-  "lang": "fi",
+  "description": "Music trivia game: listen to a song and guess its release year on your timeline.",
+  "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

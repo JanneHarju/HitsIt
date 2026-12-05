@@ -23,12 +23,13 @@ x18. muokkaa window.confirm käyttämään jotain omaa modaalia nyt tuo hieman r
 x19. Muuta nimi johonkin muuhun. esimerkiksi HitsIt
 x20. puske koodit firman githubiin
 x21. lisää kuvia readme.md:hen
+x22. tee joululaulu lista jossa kappaleita jotka suomalaiset tunnistaa(suomalaisia, englanninkielisiä ja mahdolliseti monialusta
 x24. tee manifest.json jotta sen saa "asennettua" niin kuin sovelluksen
 
 11. some integrointi?
 14. reduxi mahdollisesti käyttöön?
 15. paketoida sovellus johonkin monialusta tukeen
-x22. tee joululaulu lista jossa kappaleita jotka suomalaiset tunnistaa(suomalaisia, englanninkielisiä ja mahdolliseti espanja(felsih navidat)
+
 23. Olen miettinyt jos tämän sovelluksen julkaisisi johonkin palveluun tarjolle nykyisellään, mutta olen myös miettinyt josko sovelluksen toimintaa hieman 
     laajentaisi myöhemmin. Alustan päätöksessä tulisi huomioida mahdolliset tulevaisuuden tarpeet. 
     Mikä olisi hyvä ja halpa alusta tähän tarpeeseen. Alkuun ei tarvitse olla omaa domainia. Tässä vielä lista asioista joita ehkä toteutetaan myöhemmin.
