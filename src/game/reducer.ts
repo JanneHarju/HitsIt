@@ -189,12 +189,20 @@ function removePlayer(state: GameState, playerId: number): GameState {
 }
 
 // TEMP: poistettava
-const TEMP_TEST_CARDS = [1965, 1972, 1978, 1983, 1987, 1991, 1996, 2001, 2008, 2015].map((year, i) => ({
-  key: `temp-${i}`,
-  title: i % 2 ? 'Pitkä kappaleen nimi joka rivittyy' : 'Hit Song',
-  artist: i % 3 ? 'Esittäjä Nimi' : 'The Very Long Band Name',
-  year,
-}));
+const TEMP_TEST_CARDS = (
+  [
+    ['Yesterday', 'The Beatles', 1965],
+    ['Rocket Man', 'Elton John', 1972],
+    ['Bohemian Rhapsody', 'Queen', 1975],
+    ['Billie Jean', 'Michael Jackson', 1983],
+    ['Sweet Child O\' Mine', "Guns N' Roses", 1987],
+    ['Smells Like Teen Spirit', 'Nirvana', 1991],
+    ['Wannabe', 'Spice Girls', 1996],
+    ['In the End', 'Linkin Park', 2001],
+    ['Viva la Vida', 'Coldplay', 2008],
+    ['Hello', 'Adele', 2015],
+  ] as const
+).map(([title, artist, year], i) => ({ key: `temp-${i}`, title, artist, year }));
 
 export function createGame(
   names: string[],

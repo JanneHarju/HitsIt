@@ -1,96 +1,93 @@
-# 🎵 HitsIt – arvaa julkaisuvuosi
+# 🎵 HitsIt – guess the release year
 
-[English version](README.en.md)
+[Suomenkielinen versio](README.md)
 
-Tietokoneella pelattava moninpeli, jossa on Hitster-korttipelin ideat. Peliä pelataan yhdellä koneella, jonka kuva jaetaan isolle näytölle. Kappaleet soivat Spotifysta.
+A multiplayer game for one computer, based on the ideas of the Hitster card game. Play on a single machine and share its screen on a big display. Songs play from Spotify.
 
-Vuorossa oleva pelaaja kuuntelee salaperäisen kappaleen ja valitsee omalta aikajanaltaan paikan, johon sen julkaisuvuosi sopii. Oikein sijoitettu kortti jää aikajanalle. Voittaja on se, jolla on ensimmäisenä 10 korttia (säädettävissä).
+The active player listens to a mystery song and picks the place on their own timeline where the release year fits. A correctly placed card stays on the timeline. The winner is the first player to collect 10 cards (adjustable).
 
-## Vaatimukset
+The UI is available in Finnish and English. The language follows the browser by default and can be switched at the top of the start screen; the choice is remembered.
 
-- Node.js 22.12 tai uudempi
-- **Spotify Premium** (soitto selaimessa vaatii sen)
-- Chrome, Edge, Firefox tai Safari
+## Requirements
 
-## Käyttöönotto
+- Node.js 22.12 or newer
+- **Spotify Premium** (browser playback requires it)
+- Chrome, Edge, Firefox or Safari
+
+## Getting started
 
 ```bash
 npm install
-npm run dev        # avaa http://127.0.0.1:5173
+npm run dev        # opens http://127.0.0.1:5173
 ```
 
-Avaa osoite täsmälleen `http://127.0.0.1:5173` (ei `localhost`). Spotify hyväksyy kirjautumisen paluuosoitteeksi vain 127.0.0.1:n. Sovellus siirtää `localhost`-osoitteen automaattisesti oikeaan.
+Open exactly `http://127.0.0.1:5173` (not `localhost`). Spotify only accepts 127.0.0.1 as a redirect address. The app redirects `localhost` to the right address automatically.
 
-### Spotify-sovelluksen luonti (kerran)
+### Creating the Spotify app (one time)
 
-1. Mene osoitteeseen <https://developer.spotify.com/dashboard> ja luo sovellus. Sovelluksen omistajalla pitää olla Premium.
-2. Lisää **Redirect URI** täsmälleen: `http://127.0.0.1:5173/`
-3. Valitse käytettäviksi rajapinnoiksi **Web API** ja **Web Playback SDK**.
-4. Kopioi **Client ID** sovelluksen ensimmäiseen osioon ja paina *Yhdistä Spotify*.
+1. Go to <https://developer.spotify.com/dashboard> and create an app. The app owner needs Premium.
+2. Add this **Redirect URI** exactly: `http://127.0.0.1:5173/`
+3. Select **Web API** and **Web Playback SDK**.
+4. Copy the **Client ID** into the first section of the app and press *Connect Spotify*.
 
-Client ID ei ole salaisuus. Kirjautuminen käyttää PKCE-vuota, joten Client Secretiä ei tarvita eikä sitä pidä käyttää.
+The Client ID is not a secret. Sign-in uses the PKCE flow, so no Client Secret is needed or should be used.
 
-## Pelin kulku
+## How a game goes
 
-1. **Asetukset:** yhdistä Spotify, valitse kappalelähteet, lisää 2–10 pelaajaa ja säädä asetukset.
-2. Jokainen saa yhden aloituskortin aikajanalleen.
-3. **Vuoro:** paina *Aloita peli* / *Seuraava pelaaja*. Kappale alkaa soida heti. Kappaleen tietoja ei näytetä missään.
-4. Pelaaja valitsee aikajanalta paikan (klikkaamalla tai nuolinäppäimillä) ja painaa *Lukitse valinta* (Enter).
-5. **Haaste:** muut pelaajat voivat käyttää kiven ja valita eri paikan. Jos vuorossa oleva on väärässä, vuorojärjestyksessä ensimmäinen oikein haastanut saa kortin.
-6. **Paljastus:** kappaleen nimi, esittäjä ja vuosi tulevat näkyviin. Isäntä rastittaa, arvasiko pelaaja kappaleen nimen ja esittäjän. Kun molemmat ovat oikein, pelaaja saa kiven (enintään 5).
-7. Kun kaikki ovat pelanneet vuoronsa, näytetään **kierroksen tilanne**: sijoitukset, korttimäärät, kivet ja kunkin kierroksen tulos.
+1. **Setup:** connect Spotify, choose track sources, add 2–10 players and adjust the settings.
+2. Everyone gets one starting card on their timeline.
+3. **Turn:** press *Start game* / *Next player*. The song starts playing immediately. Song details are not shown anywhere.
+4. The player picks a place on the timeline (by clicking or with the arrow keys) and presses *Lock in* (Enter).
+5. **Challenge:** the other players can spend a stone and pick a different place. If the active player is wrong, the first correct challenger in turn order gets the card.
+6. **Reveal:** the song title, artist and year are shown. The host ticks whether the player guessed the title and artist. When both are correct, the player gets a stone (at most 5).
+7. When everyone has had their turn, the **round standings** are shown: rankings, card counts, stones and each round's result.
 
-Sama vuosi käy kortin kummallekin puolelle. Kivellä voi myös ohittaa kappaleen (−1 🪙) ennen sijoitusta. Jos vuosi on selvästi väärin, sen voi korjata paljastusnäkymässä (*Vuosi väärin? Korjaa*).
+The same year is valid on both sides of a card. A stone can also be used to skip a song (−1 🪙) before placing. If the year is clearly wrong, fix it in the reveal view (*Wrong year? Fix it*).
 
-Keskeneräinen peli tallentuu selaimeen, ja sen voi jatkaa sivun uudelleenlatauksen jälkeen.
+An unfinished game is saved in the browser and can be resumed after reloading the page.
 
-## Soittolaite
+## Playback device
 
-Soittolaite valitaan etusivun *Soitin*-osion tai pelin soittimen *Soittolaite*-listasta. Etusivun *Testaa ääni* -nappi soittaa lyhyen testikappaleen, joten toimivuuden näkee ennen pelin aloitusta. Valinta muistetaan.
+Choose the device in the *Player* section of the start screen or from the *Playback device* list in the game. The *Test sound* button on the start screen plays a short test track so you can check that sound works before starting. The choice is remembered.
 
-- **Automaattinen (oletus):** kappale soi laitteella, jolla Spotify soittaa juuri nyt (esim. Sonos, Chromecast, älykaiutin tai TV). Aloita siis musiikki haluamallasi laitteella Spotify-sovelluksessa ennen peliä. Jos mikään ei soi, kappale soi laitteella, jolla peli soitti viimeksi, ja ensimmäisellä kerralla selaimessa. Jos siirrät soiton kesken pelin toiselle laitteelle Spotifyssa, peli seuraa perässä.
-- **Tämä selain tai tietty laite:** kappale soi aina valitulla laitteella riippumatta siitä, mikä laite on Spotifyssa aktiivinen. Laite näkyy listassa, kun se on päällä ja Spotify listaa sen. Paina ↻, jos laite ei näy. Jos valittua laitetta ei löydy, peli ilmoittaa siitä ja soittaa kappaleen selaimessa.
-- Tauko, jatko, alusta ja äänenvoimakkuus ohjaavat laitetta, jolla kappale soi, ja laitteen voi vaihtaa kesken kappaleen.
-- Spotify antaa ulkopuolisille sovelluksille vain osan laitteista: Sonos- ja muut lähiverkon kaiuttimet puuttuvat listasta tai ovat harmaana (*Spotify ei salli ohjausta*), eikä niitä silloin voi ohjata. Tämä on Spotifyn rajoitus. Kiertotie on valita *Tämä selain* ja asettaa kaiutin tietokoneen äänilähdöksi AirPlayllä (macOS: ohjauskeskus → Ääni).
+- **Automatic (default):** the song plays on the device Spotify is currently playing on (e.g. Sonos, Chromecast, a smart speaker or a TV). Start music on the device you want in the Spotify app before the game. If nothing is playing, the song plays on the device the game last used, and in the browser the first time. If you move playback to another device in Spotify mid-game, the game follows.
+- **This browser or a specific device:** the song always plays on the chosen device regardless of which device is active in Spotify. Press ↻ if the device does not show up. If the chosen device is not found, the game says so and plays the song in the browser.
+- Pause, resume, restart and volume control the device the song is playing on, and the device can be changed mid-song.
+- Spotify only lets third-party apps control some devices: Sonos and other LAN speakers are missing from the list or greyed out (*Spotify does not allow control*) and cannot be controlled. This is a Spotify limitation. The workaround is to choose *This browser* and set the speaker as the computer's audio output via AirPlay (macOS: Control Centre → Sound).
 
-## Kappalelähteet ja julkaisuvuosi
+## Track sources and release year
 
-- **Pohjalistat:** noin 4 500 sisäänrakennettua kappaletta (suomi, englanti ja muut kielet), jotka voi valita yhdeksi tai useammaksi listaksi: *Sekalainen*, *Suomalainen*, *Englanninkielinen*, *Muut kielet*, *Rock*, *Pop*, *Disco ja tanssi*, *Hip hop ja R&B*, *Iskelmä* ja *Klassikot*. Listoissa on tarkoituksella päällekkäisyyksiä, ja samat kappaleet yhdistetään.
-- **Uusi pakka joka pelille:** peli poimii pohjalistoista (ja valituista omista soittolistoista) satunnaisesti pakan, jossa on reilusti enemmän kappaleita kuin peliin tarvitaan (3 × pelaajat × voittoraja, vähintään 60). Pakka poimitaan niin, että julkaisuvuodet jakautuvat mahdollisimman tasaisesti, joten kaikki vuosikymmenet tulevat mukaan ja kappaleet vaihtelevat pelistä toiseen. Kappaleet haetaan Spotifysta soitettaessa.
-- **Klassikot:** alkuperäinen yli 200 kappaleen lista, jonka julkaisuvuodet on tarkistettu. Sen kappaleet pitävät myös sekalaisen listan vuodet oikeina.
-- **Omat soittolistat:** valitse omia tai yhteiskäyttöisiä soittolistoja tai liitä linkki. Spotify antaa kappaleet vain näistä, eikä toisen tekemää listaa voi lukea. Kopioi se ensin omaan kirjastoosi.
-- **Alkuperäinen vuosi:** pohjalistojen vuodet on koottu muistinvaraisesti, joten ne eivät ole luotettuja. Spotifyn albumivuosi on lisäksi usein kokoelman tai remasteroinnin vuosi. Sovellus tarkistaa siksi varhaisimman julkaisuvuoden [MusicBrainzista](https://musicbrainz.org) kappaleen ISRC-koodilla ja käyttää sitä, jos se on aikaisempi. Tarkistus on asetuksissa päällä oletuksena. Paljastusnäkymä kertoo, jos vuosi poikkeaa Spotifyn albumivuodesta.
+- **Base lists:** about 4,500 built-in tracks (Finnish, English and other languages) that can be combined: *Mixed*, *Finnish*, *English*, *Other languages*, *Rock*, *Pop*, *Disco and dance*, *Hip hop and R&B*, *Iskelmä* and *Classics*. The lists intentionally overlap, and duplicate tracks are merged.
+- **A new deck every game:** the game draws a deck from the base lists (and the selected own playlists) with far more tracks than needed (3 × players × target cards, at least 60). The deck is sampled so release years are distributed as evenly as possible.
+- **Classics:** the original list of over 200 tracks with verified release years.
+- **Own playlists:** select your own or collaborative playlists or paste a link. Spotify only provides tracks from these; someone else's playlist cannot be read, so copy it to your own library first.
+- **Original year:** base list years are from memory, so they are not trusted. Spotify's album year is also often a compilation or remaster year. The app therefore looks up the earliest release year from [MusicBrainz](https://musicbrainz.org) using the track's ISRC and uses it if it is earlier. The check is on by default.
 
-### Pohjalistojen muokkaus
+### Editing the base lists
 
-Pohjalistat ovat tekstitiedostoja kansiossa `src/game/catalog/`, ja jokainen rivi on muotoa `Kappale | Esittäjä | Alkuperäinen julkaisuvuosi`. Uuden kappaleen voi lisätä sopivaan tiedostoon (`fi-rock.txt`, `en-pop.txt` jne.), ja listat kootaan tiedostoista tiedostossa `src/game/catalog/index.ts`.
+Base lists are text files in `src/game/catalog/`, each line in the form `Title | Artist | Original release year`. Add a track to a suitable file (`fi-rock.txt`, `en-pop.txt`, etc.); the lists are assembled in `src/game/catalog/index.ts`.
 
-## Testitila
+### Translations
 
-*Testitila (ei ääntä)* pelaa pohjalistojen kappaleilla ilman Spotifya. Se sopii pelin kokeiluun ja kehitykseen.
+Translations are typed TypeScript files in `src/i18n/locales/`. `fi.ts` is the source and `en.ts` must match its structure. Base list names are under `catalog.lists.<id>`.
 
-## Komennot
+## Test mode
+
+*Test mode (no sound)* plays tracks from the base lists without Spotify. It suits trying out the game and development.
+
+## Commands
 
 ```bash
-npm run dev        # kehityspalvelin
-npm test           # yksikkötestit (Vitest)
-npm run typecheck  # TypeScript-tarkistus
-npm run build      # tuotantobuild kansioon dist/
-npm run preview    # tuotantobuildin esikatselu osoitteessa 127.0.0.1:5173
+npm run dev        # development server
+npm test           # unit tests (Vitest)
+npm run typecheck  # TypeScript check
+npm run build      # production build into dist/
+npm run preview    # preview the production build at 127.0.0.1:5173
 ```
 
-## Rakenne
+## Troubleshooting
 
-| Polku | Sisältö |
-| --- | --- |
-| `src/game/` | Pelilogiikka: säännöt (`rules.ts`), tilakone (`reducer.ts`), pakka ja kortin nosto (`deck.ts`, `resolver.ts`), klassikkolista (`builtinTracks.ts`) ja pohjalistat (`catalog/`) |
-| `src/spotify/` | PKCE-kirjautuminen, Web API, Web Playback SDK -soitin ja MusicBrainz-vuositarkistus |
-| `src/ui/` | React-näkymät: asetukset, peli, aikajana, tilannetaulut |
-| `src/session.ts` | Istunto, asetusten ja pelin tallennus |
-
-## Vianetsintä
-
-- **"Spotify Premium vaaditaan":** soitto selaimessa toimii vain Premium-tilillä, ja kehittäjätilassa myös sovelluksen omistajalla pitää olla Premium.
-- **Kirjautuminen epäonnistuu (INVALID_CLIENT: Invalid redirect URI):** Redirect URI ei täsmää dashboardissa olevaan, joka on `http://127.0.0.1:5173/` loppukauttaviivoineen.
-- **Ei ääntä:** paina peliä aloittaessasi sivun nappia, sillä selain sallii äänen vasta klikkauksen jälkeen. Tarkista myös äänenvoimakkuus pelinäkymän soittimesta.
-- **Soittolista ei lataudu (403):** Spotify palauttaa kappaleet vain omista ja yhteiskäyttöisistä soittolistoista.
+- **"A Spotify Premium account is required":** browser playback only works with a Premium account, and in development mode the app owner needs Premium too.
+- **Sign-in fails (INVALID_CLIENT: Invalid redirect URI):** the Redirect URI does not match the one in the dashboard, which is `http://127.0.0.1:5173/` including the trailing slash.
+- **No sound:** press a button on the page when starting the game, because the browser only allows sound after a click. Also check the volume in the game's player.
+- **Playlist does not load (403):** Spotify only returns tracks from your own and collaborative playlists.

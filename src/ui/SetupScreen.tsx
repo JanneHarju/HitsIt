@@ -15,6 +15,7 @@ import {
 } from '../session';
 import { getMyPlaylists, getPlaylistCandidates, getPlaylistInfo, getProfile, parsePlaylistId, type Profile } from '../spotify/api';
 import { isLoggedIn, logout, redirectUri, startLogin } from '../spotify/auth';
+import logo from '../HtsIt-logo1.png';
 import { DevicePicker } from './DevicePicker';
 import { LanguageSwitcher } from '../i18n/LanguageSwitcher';
 import { useOutputControl, useSpotifyPlayer } from './usePlayer';
@@ -193,7 +194,9 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
     <div className="setup">
       <header className="setup-hero">
         <LanguageSwitcher />
-        <h1>🎵 {t('app.name')}</h1>
+        <h1>
+          <img className="hero-logo" src={logo} alt={t('app.name')} />
+        </h1>
         <p>{t('setup.intro', { count: settings.targetCards })}</p>
       </header>
 

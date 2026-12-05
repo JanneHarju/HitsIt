@@ -4,6 +4,7 @@ import { activePlayer, canChallenge, computeOutcome, gameReducer, type GameState
 import { validSlotRange } from '../game/rules';
 import type { Player } from '../game/types';
 import type { Session } from '../session';
+import logo from '../HtsIt-logo1.png';
 import { playerColor } from './colors';
 import { NowPlaying } from './NowPlaying';
 import { Scoreboard, Standings } from './Standings';
@@ -29,7 +30,7 @@ export function GameScreen({ session, onExit }: Props) {
   return (
     <div className="game" style={{ '--c': playerColor(active.id) } as CSSProperties}>
       <header className="topbar">
-        <span className="brand">🎵 {t('app.name')}</span>
+        <img className="brand-logo" src={logo} alt={t('app.name')} />
         {state.phase !== 'finished' && <span className="round">{t('game.round', { round: state.round })}</span>}
         <span className="spacer" />
         {state.phase !== 'finished' && <RemovePlayer state={state} onRemove={(id) => send({ type: 'REMOVE_PLAYER', playerId: id })} />}
