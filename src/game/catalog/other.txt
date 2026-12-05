@@ -1,4 +1,4 @@
-# Muut kielet kuin suomi ja englanti. Rivi: Kappale | Esittäjä | Alkuperäinen julkaisuvuosi
+# Languages other than Finnish and English. Line: Title | Artist | Original release year
 Nel blu dipinto di blu (Volare) | Domenico Modugno | 1958
 Ciao Ciao Bambina | Domenico Modugno | 1959
 Il cielo in una stanza | Mina | 1960

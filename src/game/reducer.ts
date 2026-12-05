@@ -2,12 +2,12 @@ import { insertSorted, isSlotCorrect } from './rules';
 import { MAX_TOKENS, MIN_YEAR, type Candidate, type Card, type GameSettings, type Player } from './types';
 
 export type Phase =
-  | 'ready' // peli luotu, odottaa ensimmäisen vuoron aloitusta
-  | 'loading' // vuorossa olevalle pelaajalle haetaan korttia
-  | 'placing' // vuorossa oleva pelaaja valitsee paikan
-  | 'challenge' // muut voivat haastaa tokenilla
-  | 'reveal' // vastaus paljastettu
-  | 'standings' // kierroksen tilanne
+  | 'ready' // game created, waiting for the first turn to start
+  | 'loading' // fetching a card for the active player
+  | 'placing' // active player is choosing a slot
+  | 'challenge' // others can challenge with a token
+  | 'reveal' // answer revealed
+  | 'standings' // round standings
   | 'finished';
 
 export interface Challenge {
@@ -83,7 +83,7 @@ export function canChallenge(state: GameState, playerId: number): boolean {
   return !!player && player.id !== activePlayer(state).id && player.tokens > 0;
 }
 
-/** Haastajat ovat vuorojärjestyksessä vuorossa olevan jälkeen; ensimmäinen oikein arvannut voittaa kortin. */
+/** Challengers are ordered by turn order after the active player; the first correct guess wins the card. */
 export function computeOutcome(state: GameState): Outcome | null {
   const turn = state.turn;
   if (!turn || turn.slot === null) return null;
@@ -151,7 +151,7 @@ function advance(state: GameState): GameState {
   return { ...next, phase: 'loading', turnIndex: state.turnIndex + 1 };
 }
 
-/** Poistaa pelaajan kesken pelin; viimeiseksi jäänyt pelaaja voittaa. */
+/** Removes a player mid-game; the last remaining player wins. */
 function removePlayer(state: GameState, playerId: number): GameState {
   const index = state.players.findIndex((p) => p.id === playerId);
   if (index < 0 || state.players.length < 2 || state.phase === 'finished') return state;
@@ -169,7 +169,7 @@ function removePlayer(state: GameState, playerId: number): GameState {
     return { ...state, players, turn, turnIndex: index < state.turnIndex ? state.turnIndex - 1 : state.turnIndex };
   }
 
-  // Vuorossa ollut pelaaja poistuu: kesken jäänyt vuoro hylätään ja vuoro siirtyy seuraavalle.
+  // Active player leaves: the in-progress turn is discarded and the turn moves to the next player.
   const refunded = new Set(state.phase === 'reveal' ? state.turn?.challenges.map((c) => c.playerId) : []);
   const next: GameState = {
     ...state,
@@ -177,7 +177,7 @@ function removePlayer(state: GameState, playerId: number): GameState {
     players: players.map((p) => (refunded.has(p.id) ? { ...p, tokens: Math.min(MAX_TOKENS, p.tokens + 1) } : p)),
   };
 
-  // Odotustiloissa vuoro on nimellisesti ensimmäisellä pelaajalla, ja hänen poistuessaan seuraava ottaa paikan.
+  // In waiting states the turn nominally belongs to the first player, and when they leave the next takes their place.
   if (state.phase === 'ready' || state.phase === 'standings') return next;
   if (state.turnIndex < players.length) return { ...next, phase: 'loading' };
 
@@ -188,7 +188,7 @@ function removePlayer(state: GameState, playerId: number): GameState {
   return { ...next, phase: 'standings', turnIndex: 0 };
 }
 
-// TEMP: poistettava
+// TEMP: remove
 const TEMP_TEST_CARDS = (
   [
     ['Yesterday', 'The Beatles', 1965],

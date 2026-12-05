@@ -1,4 +1,4 @@
-# Englanninkielinen rock, metalli, punk, new wave ja vaihtoehto. Rivi: Kappale | Esittäjä | Alkuperäinen julkaisuvuosi
+# English-language rock, metal, punk, new wave, and alternative. Line: Title | Artist | Original release year
 Rock Around the Clock | Bill Haley & His Comets | 1954
 Maybellene | Chuck Berry | 1955
 Tutti Frutti | Little Richard | 1955

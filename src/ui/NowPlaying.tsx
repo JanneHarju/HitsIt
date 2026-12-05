@@ -20,7 +20,7 @@ const formatTime = (ms: number) => {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
 };
 
-/** Kappaleen etenemispalkki ja ajat. Se on vain näyttö, eikä sitä voi kelata. */
+/** Track progress bar and timestamps. Display-only; seeking is not allowed. */
 function ProgressBar({ progress }: { progress: Progress }) {
   const { t } = useTranslation();
   const [now, setNow] = useState(() => Date.now());
@@ -56,7 +56,7 @@ function ProgressBar({ progress }: { progress: Progress }) {
   );
 }
 
-/** Kappaleen tietoja ei näytetä: vain soiton tila ja hallintanapit. */
+/** Track info is hidden: only playback state and controls are shown. */
 export function NowPlaying({ status, playing, progress, output, onToggle, onRestart, onVolume }: Props) {
   const { t } = useTranslation();
   const label =

@@ -1,4 +1,4 @@
-# Suomalainen pop, pop-rock ja tanssimusiikki. Pohjana Suomen singlelistan ykköskappaleet. Rivi: Kappale | Esittäjä | Alkuperäinen julkaisuvuosi
+# Finnish pop, pop-rock, and dance music. Based on Finnish Singles Chart #1 hits. Line: Title | Artist | Original release year
 Reggae OK | Riki Sorsa | 1981
 Muuttohaukka | Riki Sorsa | 1983
 Autiotalo | Dingo | 1984

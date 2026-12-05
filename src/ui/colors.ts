@@ -15,7 +15,7 @@ export function playerColor(id: number): string {
   return PLAYER_COLORS[id % PLAYER_COLORS.length];
 }
 
-/** Kortin väri kertoo vuosikymmenen, kuten Hitsterin korteissa. */
+/** Card color indicates the decade, just like in Hitster cards. */
 export function cardHue(year: number): number {
   const clamped = Math.min(2030, Math.max(1950, year));
   return Math.round(((clamped - 1950) / 80) * 300);

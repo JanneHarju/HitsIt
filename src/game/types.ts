@@ -1,25 +1,25 @@
 export const MAX_TOKENS = 5;
 export const MIN_YEAR = 1900;
 
-/** Pelissä näytettävä, ratkaistu kortti. */
+/** Resolved card displayed in the game. */
 export interface Card {
   key: string;
   title: string;
   artist: string;
   year: number;
   uri?: string;
-  /** Spotifyn albumin vuosi, jos se poikkesi alkuperäiseksi todetusta vuodesta. */
+  /** Spotify album year if it differed from the confirmed original year. */
   spotifyYear?: number;
 }
 
-/** Pakan kappale, jota ei ole vielä ratkaistu kortiksi (haku / vuoden tarkistus puuttuu). */
+/** Track in the deck that has not yet been resolved into a card (lookup / year check pending). */
 export interface Candidate {
   key: string;
   title: string;
   artist: string;
   uri?: string;
   year?: number;
-  /** Vuosi on varmasti alkuperäinen julkaisuvuosi, joten MusicBrainz-tarkistus ohitetaan. */
+  /** Year is guaranteed to be the original release year, so the MusicBrainz check is skipped. */
   trusted?: boolean;
   isrc?: string;
 }
@@ -32,9 +32,9 @@ export interface Player {
 }
 
 export interface GameSettings {
-  /** Montako korttia aikajanalla pitää olla voittoon. */
+  /** How many cards are needed on the timeline to win. */
   targetCards: number;
   startTokens: number;
-  /** Peli päättyy vasta kierroksen lopussa, jotta kaikki pelaavat yhtä monta vuoroa. */
+  /** The game only ends at the end of the round so everyone plays the same number of turns. */
   finishRound: boolean;
 }

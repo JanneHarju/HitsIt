@@ -1,7 +1,7 @@
 import { MIN_YEAR } from '../game/types';
 
 const CACHE_KEY = 'hitsIt.musicbrainz';
-const MIN_INTERVAL_MS = 1100; // MusicBrainz sallii keskimäärin yhden pyynnön sekunnissa
+const MIN_INTERVAL_MS = 1100; // MusicBrainz allows on average one request per second
 
 type YearCache = Record<string, number | null>;
 
@@ -9,7 +9,7 @@ interface IsrcResponse {
   recordings?: { 'first-release-date'?: string }[];
 }
 
-/** Varhaisin julkaisuvuosi kaikista samalla ISRC-koodilla olevista tallenteista. */
+/** Earliest release year across all recordings sharing the same ISRC code. */
 export function parseFirstYear(response: IsrcResponse): number | null {
   const years = (response.recordings ?? [])
     .map((r) => Number(r['first-release-date']?.slice(0, 4)))
@@ -29,7 +29,7 @@ function saveCache(cache: YearCache): void {
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
   } catch {
-    // Välimuisti on vain nopeutus.
+    // Cache is only for speeding things up.
   }
 }
 
@@ -60,7 +60,7 @@ async function fetchYear(isrc: string): Promise<number | null> {
   throw new Error('MusicBrainz is busy');
 }
 
-/** Hakee alkuperäisen julkaisuvuoden MusicBrainzista. Pyynnöt jonotetaan ja tulokset muistetaan. */
+/** Fetches the original release year from MusicBrainz. Requests are queued and results are cached. */
 export function firstReleaseYear(isrc: string): Promise<number | null> {
   cache ??= loadCache();
   if (isrc in cache) return Promise.resolve(cache[isrc]);

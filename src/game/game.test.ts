@@ -24,7 +24,7 @@ function newGame(names: string[], start: number[], overrides: Partial<GameSettin
   return createGame(names, { ...settings, ...overrides }, [], start.map((y) => card(y)));
 }
 
-/** Vie vuoron placing-vaiheeseen kortilla. */
+/** Advances the turn to the placing phase with the given card. */
 function withCard(state: GameState, c: Card): GameState {
   return run(state, { type: 'BEGIN_ROUND' }, { type: 'CARD_DRAWN', card: c, deck: [] });
 }
@@ -135,7 +135,7 @@ describe('peli', () => {
   });
 
   describe('haasteet', () => {
-    // A:n aikajana 1980, 1990; kortti 1985 kuuluu slottiin 1.
+    // A's timeline is 1980, 1990; card 1985 belongs in slot 1.
     const challengeState = () => {
       let game = newGame(['A', 'B', 'C'], [1980, 2000, 2000]);
       game = { ...game, players: game.players.map((p, i) => (i === 0 ? { ...p, timeline: [card(1980), card(1990)] } : p)) };
@@ -171,10 +171,10 @@ describe('peli', () => {
     });
 
     it('vuorojärjestyksessä ensimmäinen oikein haastanut voittaa', () => {
-      // Vuosi 1990 sopii slotteihin 1 ja 2, joten molemmat haastajat voivat olla oikeassa.
+      // Year 1990 fits in slots 1 and 2, so both challengers can be right.
       let game = run(challengeState(), { type: 'REDRAW' }, { type: 'CARD_DRAWN', card: card(1990), deck: [] });
       game = run(game, { type: 'SELECT_SLOT', slot: 0 }, { type: 'LOCK_SLOT' });
-      // C (id 2) asettaa ensin, mutta B (id 1) on vuorojärjestyksessä ensimmäinen.
+      // C (id 2) places first, but B (id 1) is first in turn order.
       game = run(game, { type: 'SET_CHALLENGE', playerId: 2, slot: 1 }, { type: 'SET_CHALLENGE', playerId: 1, slot: 2 });
       const outcome = computeOutcome(run(game, { type: 'REVEAL' }));
       expect(outcome?.challengeResults.map((c) => [c.playerId, c.correct])).toEqual([[1, true], [2, true]]);
@@ -303,9 +303,9 @@ describe('peli', () => {
     it('peli päättyy kierroksen lopussa kun finishRound on päällä', () => {
       let game = newGame(['A', 'B'], [1980, 1990], { startTokens: 0, targetCards: 2 });
       game = run(game, { type: 'BEGIN_ROUND' });
-      game = winRound(game, 1970, 0); // A saa 2 korttia
+      game = winRound(game, 1970, 0); // A gets 2 cards
       expect(game.phase).toBe('loading');
-      game = winRound(game, 2000, 0); // B arvaa väärin
+      game = winRound(game, 2000, 0); // B guesses wrong
       expect(game.phase).toBe('finished');
       expect(game.winners).toEqual([0]);
     });
@@ -375,7 +375,7 @@ describe('pakka', () => {
 
   describe('pakan poiminta', () => {
     const track = (index: number, year: number): Candidate => ({ key: `k${index}`, title: `T${index}`, artist: 'X', year });
-    // Kymmenen vuotta, joista vuodella 2000 on 30 kappaletta ja muilla 5.
+    // Ten years, where year 2000 has 30 tracks and the others have 5.
     const pool = Array.from({ length: 10 }, (_, y) => Array.from({ length: y === 0 ? 30 : 5 }, (_, i) => track(y * 100 + i, 2000 + y))).flat();
     const countByYear = (deck: Candidate[]) => deck.reduce((acc, c) => acc.set(c.year!, (acc.get(c.year!) ?? 0) + 1), new Map<number, number>());
 

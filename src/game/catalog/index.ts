@@ -11,7 +11,7 @@ import fiPopText from './fi-pop.txt?raw';
 import fiRockText from './fi-rock.txt?raw';
 import otherText from './other.txt?raw';
 
-/** Rivi "Kappale | Esittäjä | Alkuperäinen julkaisuvuosi". Tyhjät rivit ja #-rivit ohitetaan. */
+/** Line "Title | Artist | Original release year". Empty lines and #-lines are ignored. */
 export function parseTracks(text: string): Candidate[] {
   const tracks: Candidate[] = [];
   text.split('\n').forEach((raw, index) => {
@@ -27,12 +27,12 @@ export function parseTracks(text: string): Candidate[] {
 }
 
 export interface BaseList {
-  /** Listan nimi haetaan käännöksistä avaimella catalog.lists.<id>. */
+  /** List name is looked up from translations under catalog.lists.<id>. */
   id: string;
   tracks: Candidate[];
 }
 
-// Vuodet ovat muistinvaraisia, joten niitä ei merkitä luotetuiksi: MusicBrainz-tarkistus voi vielä korjata niitä.
+// Years are from memory and not marked trusted: the MusicBrainz check may still correct them.
 const fiRock = parseTracks(fiRockText);
 const fiPop = parseTracks(fiPopText);
 const fiIskelma = parseTracks(fiIskelmaText);
@@ -46,7 +46,7 @@ const other = parseTracks(otherText);
 const finnish = [fiRock, fiPop, fiIskelma, fiHiphop];
 const english = [enRock, enPop, enDance, enHiphop];
 
-/** Pohjalistat voivat sisältää samoja kappaleita; päällekkäisyydet poistetaan, kun listoja yhdistetään. */
+/** Base lists may share tracks; duplicates are removed when lists are combined. */
 export const BASE_LISTS: readonly BaseList[] = [
   { id: 'mixed', tracks: mergeCandidates([...finnish, ...english, other, builtinCandidates()]) },
   { id: 'fi', tracks: mergeCandidates(finnish) },
@@ -60,7 +60,7 @@ export const BASE_LISTS: readonly BaseList[] = [
   { id: 'classic', tracks: builtinCandidates() },
 ];
 
-/** Valittujen pohjalistojen kappaleet ilman päällekkäisyyksiä. Tuntemattomat tunnisteet ohitetaan. */
+/** Tracks from the selected base lists without duplicates. Unknown IDs are ignored. */
 export function catalogCandidates(ids: readonly string[]): Candidate[] {
   return mergeCandidates(BASE_LISTS.filter((list) => ids.includes(list.id)).map((list) => list.tracks));
 }

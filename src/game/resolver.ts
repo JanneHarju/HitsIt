@@ -8,9 +8,9 @@ export interface SearchHit {
 }
 
 export interface ResolverOptions {
-  /** Hakee kappaleen Spotifysta. Ilman tätä (testitila) kortit jäävät ilman ääntä. */
+  /** Searches for the track on Spotify. Without this (test mode), cards have no audio. */
   search?: (title: string, artist: string) => Promise<SearchHit | null>;
-  /** Palauttaa varhaisimman tunnetun julkaisuvuoden ISRC-koodille (MusicBrainz). */
+  /** Returns the earliest known release year for an ISRC code (MusicBrainz). */
   firstYear?: (isrc: string) => Promise<number | null>;
 }
 
@@ -28,7 +28,7 @@ async function resolveCandidate(candidate: Candidate, options: ResolverOptions):
 
   let spotifyYear: number | undefined;
   if (!candidate.trusted && isrc && options.firstYear) {
-    // Haku on parannus: jos se epäonnistuu, käytetään Spotifyn vuotta.
+    // Lookup is an enhancement: if it fails, fall back to Spotify's year.
     const earliest = await options.firstYear(isrc).catch(() => null);
     if (earliest && earliest >= MIN_YEAR && earliest < year) {
       spotifyYear = year;
@@ -46,7 +46,7 @@ async function resolveCandidate(candidate: Candidate, options: ResolverOptions):
   };
 }
 
-/** Muistaa tulokset, jotta seuraavan kortin voi hakea valmiiksi taustalla. */
+/** Caches results so the next card can be fetched in the background ahead of time. */
 export function createCardResolver(options: ResolverOptions): CardResolver {
   const cache = new Map<string, Promise<Card | null>>();
   return (candidate) => {

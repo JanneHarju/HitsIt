@@ -5,7 +5,7 @@ import type { OutputControl } from './usePlayer';
 const AUTO_VALUE = '';
 const deviceValue = (d: { name: string; type: string }) => `${d.type}::${d.name}`;
 
-/** Soittolaitteen valinta ja laitelistan päivitys. */
+/** Playback device selection and device list refresh. */
 export function DevicePicker({ output }: { output: OutputControl }) {
   const { t } = useTranslation();
   const { devices, preference, refresh, select } = output;

@@ -1,9 +1,9 @@
 import { candidateKey } from './deck';
 import type { Candidate } from './types';
 
-/** [kappale, esittäjä, alkuperäinen julkaisuvuosi]. Vuodet ovat alkuperäisen singlen/albumin vuosia, ei kokoelmien. */
+/** [title, artist, original release year]. Years are for the original single/album, not compilations. */
 const TRACKS: ReadonlyArray<readonly [string, string, number]> = [
-  // 1950–1960-luku
+  // 1950s–1960s
   ['Jailhouse Rock', 'Elvis Presley', 1957],
   ['Great Balls of Fire', 'Jerry Lee Lewis', 1957],
   ["That'll Be the Day", 'Buddy Holly', 1957],
@@ -35,7 +35,7 @@ const TRACKS: ReadonlyArray<readonly [string, string, number]> = [
   ['Proud Mary', 'Creedence Clearwater Revival', 1969],
   ['Space Oddity', 'David Bowie', 1969],
 
-  // 1970-luku
+  // 1970s
   ['Let It Be', 'The Beatles', 1970],
   ['Bridge over Troubled Water', 'Simon & Garfunkel', 1970],
   ['Your Song', 'Elton John', 1970],
@@ -76,7 +76,7 @@ const TRACKS: ReadonlyArray<readonly [string, string, number]> = [
   ["I Was Made For Lovin' You", 'KISS', 1979],
   ['Gimme! Gimme! Gimme! (A Man After Midnight)', 'ABBA', 1979],
 
-  // 1980-luku
+  // 1980s
   ['Another One Bites the Dust', 'Queen', 1980],
   ['Under Pressure', 'Queen', 1981],
   ["Don't Stop Believin'", 'Journey', 1981],
@@ -115,7 +115,7 @@ const TRACKS: ReadonlyArray<readonly [string, string, number]> = [
   ['Bad', 'Michael Jackson', 1987],
   ['The Look', 'Roxette', 1988],
 
-  // 1990-luku
+  // 1990s
   ['Nothing Compares 2 U', "Sinéad O'Connor", 1990],
   ['Enjoy the Silence', 'Depeche Mode', 1990],
   ['Vogue', 'Madonna', 1990],
@@ -159,7 +159,7 @@ const TRACKS: ReadonlyArray<readonly [string, string, number]> = [
   ['Sandstorm', 'Darude', 1999],
   ['Join Me in Death', 'HIM', 1999],
 
-  // 2000-luku
+  // 2000s
   ['Yellow', 'Coldplay', 2000],
   ['One More Time', 'Daft Punk', 2000],
   ['In the End', 'Linkin Park', 2001],
@@ -188,7 +188,7 @@ const TRACKS: ReadonlyArray<readonly [string, string, number]> = [
   ['Viva la Vida', 'Coldplay', 2008],
   ['I Gotta Feeling', 'The Black Eyed Peas', 2009],
 
-  // 2010-luku
+  // 2010s
   ['Rolling in the Deep', 'Adele', 2010],
   ['Just the Way You Are', 'Bruno Mars', 2010],
   ['Somebody That I Used to Know', 'Gotye', 2011],
@@ -215,7 +215,7 @@ const TRACKS: ReadonlyArray<readonly [string, string, number]> = [
   ['Circles', 'Post Malone', 2019],
   ['Dance Monkey', 'Tones And I', 2019],
 
-  // 2020-luku
+  // 2020s
   ['Levitating', 'Dua Lipa', 2020],
   ['Heat Waves', 'Glass Animals', 2020],
   ['drivers license', 'Olivia Rodrigo', 2021],

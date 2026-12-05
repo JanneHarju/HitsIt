@@ -1,8 +1,8 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
-// Spotify hyväksyy uudelleenohjaukseksi vain https-osoitteet tai 127.0.0.1-silmukkaosoitteen (ei "localhost").
-// Portti on siksi lukittu, jotta Spotify-kehittäjäkonsoliin rekisteröity Redirect URI pysyy samana.
+// Spotify only accepts https URLs or the 127.0.0.1 loopback address (not "localhost") as a redirect URI.
+// The port is therefore fixed so the Redirect URI registered in the Spotify Developer Dashboard stays the same.
 export default defineConfig({
   plugins: [react()],
   server: { host: '127.0.0.1', port: 5173, strictPort: true },

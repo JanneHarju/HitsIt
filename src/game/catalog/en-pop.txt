@@ -1,4 +1,4 @@
-# Englanninkielinen pop, soul, kantri, folk ja lauluntekijät. Rivi: Kappale | Esittäjä | Alkuperäinen julkaisuvuosi
+# English-language pop, soul, country, folk, and singer-songwriters. Line: Title | Artist | Original release year
 Mona Lisa | Nat King Cole | 1950
 Unforgettable | Nat King Cole | 1951
 That's Amore | Dean Martin | 1953

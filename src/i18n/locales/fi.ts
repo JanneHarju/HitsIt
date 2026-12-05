@@ -1,4 +1,4 @@
-/** Suomenkieliset tekstit ovat avainpuun lähde: en.ts:n pitää vastata tämän rakennetta. */
+/** Finnish texts are the source of truth for the key tree: en.ts must match this structure. */
 const fi = {
   app: {
     title: 'HitsIt – arvaa vuosi',

@@ -27,7 +27,7 @@ interface TokenResponse {
   expires_in: number;
 }
 
-/** Spotify sallii vain https-osoitteet tai 127.0.0.1-silmukan, joten sovellus avataan aina 127.0.0.1:stä. */
+/** Spotify only allows https URLs or the 127.0.0.1 loopback, so the app is always opened from 127.0.0.1. */
 export function redirectUri(): string {
   return `${window.location.origin}/`;
 }
@@ -104,7 +104,7 @@ function storeTokens(clientId: string, tokens: TokenResponse, previousRefresh?: 
   localStorage.setItem(AUTH_KEY, JSON.stringify(auth));
 }
 
-/** Käsittelee Spotifyn uudelleenohjauksen (?code=...). Palauttaa null, jos sivu ei ole paluuosoite. */
+/** Handles Spotify's redirect (?code=...). Returns null if the page is not a callback URL. */
 export async function completeLoginFromUrl(): Promise<{ error?: string } | null> {
   const params = new URLSearchParams(window.location.search);
   const code = params.get('code');
@@ -150,7 +150,7 @@ async function refresh(auth: StoredAuth): Promise<string> {
   }
 }
 
-/** Palauttaa voimassa olevan tokenin ja uusii sen tarvittaessa. */
+/** Returns a valid token, refreshing it if needed. */
 export async function getAccessToken(forceRefresh = false): Promise<string> {
   const auth = readAuth();
   if (!auth) throw new Error(i18n.t('errors.auth.notSignedIn'));

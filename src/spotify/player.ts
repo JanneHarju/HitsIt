@@ -18,15 +18,15 @@ import { getAccessToken } from './auth';
 export interface PlayerEvents {
   onPlayingChange: (playing: boolean) => void;
   onError: (message: string) => void;
-  /** Laite, jolle kappaleet soitetaan. Ilmoitetaan aina, kun se vaihtuu. */
+  /** Device on which tracks are played. Emitted whenever it changes. */
   onOutputChange: (name: string) => void;
   onProgressChange: (progress: Progress | null) => void;
 }
 
-/** Kappaleen kohta mittaushetkellä `at` (ms). Sen jälkeinen eteneminen lasketaan `progressAt`-funktiolla. */
+/** Track position at measurement time `at` (ms). Subsequent progress is calculated with `progressAt`. */
 export interface Progress {
   positionMs: number;
-  /** 0, kun kappaleen kestoa ei vielä tiedetä. */
+  /** 0 when the track duration is not yet known. */
   durationMs: number;
   playing: boolean;
   at: number;
@@ -37,7 +37,7 @@ export function progressAt(progress: Progress, now: number): number {
   return progress.durationMs > 0 ? Math.min(position, progress.durationMs) : position;
 }
 
-/** Tapahtumien vastaanottaja vaihtuu, kun sama soitin siirtyy etusivulta peliin. */
+/** The event listener changes when the same player moves from the setup screen to the game. */
 interface EventHub {
   events: PlayerEvents;
 }
@@ -71,13 +71,13 @@ const TEST_MS = 10_000;
 const TEST_SEARCH_ATTEMPTS = 3;
 
 /**
- * Selain toimii omana Spotify-laitteenaan, joten kappaleen tietoja ei näytetä missään muualla kuin pelissä.
- * Kappale soitetaan käyttäjän valitsemalle laitteelle (esim. ulkoiset kaiuttimet) tai selaimeen.
- * Ilman valintaa (automaattinen) soitto jatkuu laitteella, jolla Spotify soittaa juuri nyt, ja muuten laitteella, jolla peli soitti viimeksi.
- * Spotifyn pelkkää "aktiivista laitetta" ei käytetä, koska se vaihtuu tauon ja muiden Spotify-sovellusten mukana.
+ * The browser acts as its own Spotify device, so track info is not shown anywhere outside the game.
+ * Playback goes to the user's selected device (e.g. external speakers) or to the browser.
+ * Without a selection (automatic), playback continues on whichever device Spotify is currently playing on, and otherwise on the device the game last played on.
+ * Spotify's plain "active device" is not used because it changes on pause and across other Spotify apps.
  */
 export class SpotifyPlayer {
-  /** Tosi, kun kappale soi muulla laitteella kuin selaimella. Silloin SDK ei näe soittoa, joten ohjaus ja tila kulkevat Web API:n kautta. */
+  /** True when the track is playing on a device other than the browser. The SDK cannot see playback then, so control and state go through the Web API. */
   private remote = false;
   private playing = false;
   private hasTrack = false;
@@ -118,7 +118,7 @@ export class SpotifyPlayer {
       const timeout = setTimeout(() => reject(new Error(i18n.t('errors.player.noResponse'))), 20_000);
       player.addListener('ready', ({ device_id }) => {
         clearTimeout(timeout);
-        // SDK voi yhdistyä uudelleen uudella laite-id:llä.
+        // The SDK may reconnect with a new device ID.
         if (instance) instance.rebind(device_id);
         else resolve(device_id);
       });
@@ -129,7 +129,7 @@ export class SpotifyPlayer {
       player.addListener('authentication_error', ({ message }) => hub.events.onError(i18n.t('errors.player.auth', { message })));
       player.addListener('account_error', () => hub.events.onError(i18n.t('errors.player.premium')));
       player.addListener('playback_error', ({ message }) => {
-        // SDK valittaa tästä, kun taukoa tai hakua pyydetään ennen ensimmäistä kappaletta. Se ei ole todellinen virhe.
+        // The SDK complains about this when pause or seek is requested before the first track. It is not a real error.
         if (!/no list was loaded/i.test(message)) hub.events.onError(i18n.t('errors.player.playFailed', { message }));
       });
       player.addListener('player_state_changed', (state) => {
@@ -154,7 +154,7 @@ export class SpotifyPlayer {
     return instance;
   }
 
-  /** Ottaa soittimen käyttöön uudessa näkymässä ja kertoo sille soittimen nykytilan. */
+  /** Attaches the player to a new view and reports its current state. */
   attach(events: PlayerEvents): void {
     this.hub.events = events;
     events.onOutputChange(this.hasTrack ? this.outputName : (this.preference?.name ?? BROWSER_PREFERENCE.name));
@@ -168,7 +168,7 @@ export class SpotifyPlayer {
     this.deviceId = deviceId;
   }
 
-  /** Selaimet sallivat äänen vasta käyttäjän klikkauksen jälkeen, joten tämä kutsutaan napin painalluksessa. */
+  /** Browsers only allow audio after a user click, so this is called on a button press. */
   activate(): void {
     void this.player.activateElement();
   }
@@ -199,12 +199,12 @@ export class SpotifyPlayer {
     this.useOutput(output);
     const start = () =>
       this.command('play', {}, { method: 'PUT', body: JSON.stringify({ uris: [uri], position_ms: 0 }) });
-    // Tuore selainlaite ei välttämättä näy Spotifyn rajapinnassa heti, joten sille yritetään useammin.
+    // A newly created browser device may not appear in Spotify's API right away, so retry more often for it.
     const retryDelays = output.id === this.deviceId ? [600, 1500] : [600];
     let failure: unknown;
     for (const delay of [0, ...retryDelays]) {
       if (delay) {
-        // Laite pitää joskus ensin siirtää aktiiviseksi. Virheen kertoo seuraava soittoyritys.
+        // A device sometimes needs to be transferred to active first. The next playback attempt will report any error.
         await this.transfer(output.id, false).catch(() => undefined);
         await sleep(delay);
       }
@@ -218,7 +218,7 @@ export class SpotifyPlayer {
     throw failure;
   }
 
-  /** Soittaa lyhyen testikappaleen valitulle laitteelle, jotta äänen toimivuuden voi tarkistaa ennen peliä. */
+  /** Plays a short test track on the selected device so audio can be verified before the game. */
   async playTest(): Promise<void> {
     const tracks = builtinCandidates();
     let uri: string | undefined;
@@ -234,7 +234,7 @@ export class SpotifyPlayer {
     }, TEST_MS);
   }
 
-  /** Vaihtaa soittolaitetta. Kesken kappaleen soitto siirretään heti uudelle laitteelle. */
+  /** Switches the playback device. If a track is playing, playback is transferred immediately to the new device. */
   async setOutput(preference: DevicePreference | null): Promise<void> {
     this.preference = preference;
     if (!this.hasTrack) {
@@ -243,12 +243,12 @@ export class SpotifyPlayer {
     }
     const output = await this.findOutput();
     if (!output) throw new Error(i18n.t('errors.player.deviceMissing', { name: preference?.name }));
-    // Automaattisessa tilassa kappale soi jo löydetyllä laitteella, joten siirtoa ei tarvita.
+    // In automatic mode the track is already playing on the discovered device, so no transfer is needed.
     if (output.id !== this.outputId && !this.following) await this.transfer(output.id, this.playing);
     this.useOutput(output);
   }
 
-  /** Kaikki Spotifyn palauttamat laitteet tämä selain pois lukien. Rajoitettuja ei voi valita, mutta ne näytetään, jotta puuttuvan laitteen syy näkyy. */
+  /** All devices returned by Spotify excluding this browser. Restricted ones cannot be selected, but are shown so the reason a device is missing is visible. */
   async listDevices(): Promise<SpotifyDevice[]> {
     const devices = await getDevices();
     return devices.filter((d) => d.id !== this.deviceId);
@@ -282,7 +282,7 @@ export class SpotifyPlayer {
 
   async setVolume(volume: number): Promise<void> {
     if (!this.remote) return this.player.setVolume(volume);
-    // Liukusäädin lähettää tiheästi arvoja, joten pyyntöjä yhdistetään rajoituksen välttämiseksi.
+    // The slider emits values rapidly, so requests are coalesced to avoid rate limits.
     clearTimeout(this.volumeTimer);
     this.volumeTimer = setTimeout(() => {
       this.command('volume', { volume_percent: String(Math.round(volume * 100)) }).catch(() => undefined);
@@ -292,7 +292,7 @@ export class SpotifyPlayer {
   disconnect(): void {
     this.stopPolling();
     clearTimeout(this.volumeTimer);
-    // Etälaite jatkaisi muuten testikappaleen soittoa, kun näkymä on jo vaihtunut.
+    // Otherwise a remote device would keep playing the test track after the view has already changed.
     if (this.testTimer && this.remote) this.command('pause').catch(() => undefined);
     clearTimeout(this.testTimer);
     this.player.disconnect();
@@ -306,7 +306,7 @@ export class SpotifyPlayer {
     return this.preference === null;
   }
 
-  /** Palauttaa null, jos valittua laitetta ei löydy. */
+  /** Returns null if the selected device is not found. */
   private async findOutput(): Promise<Output | null> {
     if (!this.preference) return this.followOutput();
     if (isBrowserPreference(this.preference)) return this.browserOutput();
@@ -314,7 +314,7 @@ export class SpotifyPlayer {
     return device?.id ? { id: device.id, name: device.name } : null;
   }
 
-  /** Soitto jatkuu laitteella, jolla musiikki soi nyt. Jos mikään ei soi, käytetään laitetta, jolla peli soitti viimeksi (ensin selainta). */
+  /** Playback continues on the device currently playing music. If nothing is playing, uses the device the game last played on (browser first). */
   private async followOutput(): Promise<Output> {
     try {
       const state = await getPlaybackState();
@@ -324,12 +324,12 @@ export class SpotifyPlayer {
         this.events.onError(i18n.t('errors.player.deviceRestricted', { device: device.name, output: deviceLabel(this.outputName) }));
       }
     } catch {
-      // Jatketaan viimeksi käytetyllä laitteella, jos soiton tilaa ei saatu.
+      // Fall back to the last used device if playback state could not be fetched.
     }
     return { id: this.outputId, name: this.outputName };
   }
 
-  /** Aiemman sivun tai testin selainsoitin voi näkyä Spotifyn soittotilassa vielä sulkeutumisen jälkeen, mutta sille ei voi enää soittaa. */
+  /** A browser player from a previous page or test may still appear in Spotify's playback state after closing, but it can no longer be played to. */
   private isStaleBrowser(device: SpotifyDevice): boolean {
     return device.name === SDK_DEVICE_NAME && device.id !== this.deviceId;
   }
@@ -339,7 +339,7 @@ export class SpotifyPlayer {
     this.outputName = output.name;
     this.remote = output.id !== this.deviceId;
     this.events.onOutputChange(output.name);
-    // Automaattisessa tilassa tilaa seurataan myös selaimessa, jotta soiton siirto toiselle laitteelle huomataan.
+    // In automatic mode, state is also polled in the browser so transferring playback to another device is noticed.
     if (this.remote || this.following) this.startPolling();
     else this.stopPolling();
   }
@@ -348,7 +348,7 @@ export class SpotifyPlayer {
     return spotifyFetch('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play }) });
   }
 
-  /** Komennot osoitetaan aina nimenomaan soittolaitteelle, jotta ne eivät päädy Spotifyn tällä hetkellä aktiiviselle laitteelle. */
+  /** Commands are always targeted specifically at the playback device so they don't hit Spotify's currently active device. */
   private command(path: string, params: Record<string, string> = {}, init: RequestInit = { method: 'PUT' }): Promise<void> {
     const query = new URLSearchParams({ ...params, device_id: this.outputId });
     return spotifyFetch(`/me/player/${path}?${query}`, init);
@@ -384,14 +384,14 @@ export class SpotifyPlayer {
     this.pollTimer = undefined;
   }
 
-  /** SDK ei raportoi toisen laitteen soittoa, joten tila luetaan Web API:sta. */
+  /** The SDK does not report playback on another device, so state is read from the Web API. */
   private async syncState(): Promise<void> {
     if (!this.hasTrack) return;
     try {
       const state = await getPlaybackState();
       const device = state?.device;
       if (!state || !device) return;
-      // Käyttäjä siirsi soiton Spotifyssa toiselle laitteelle, joten peli seuraa perässä.
+      // The user transferred playback in Spotify to another device, so the game follows along.
       if (
         this.following &&
         state.is_playing &&
@@ -412,7 +412,7 @@ export class SpotifyPlayer {
         });
       }
     } catch {
-      // Seuraava kysely korjaa tilan.
+      // The next poll will fix the state.
     }
   }
 }

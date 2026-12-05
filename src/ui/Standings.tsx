@@ -10,7 +10,7 @@ function ranked(players: Player[]): Player[] {
   return [...players].sort((a, b) => b.timeline.length - a.timeline.length || b.tokens - a.tokens || a.id - b.id);
 }
 
-/** Pieni tilannetaulu pelinäkymän reunassa. */
+/** Compact standings board on the side of the game screen. */
 export function Scoreboard({ state }: { state: GameState }) {
   const { t } = useTranslation();
   const active = state.phase === 'finished' ? -1 : state.players[state.turnIndex].id;
@@ -38,13 +38,13 @@ export function Scoreboard({ state }: { state: GameState }) {
 interface StandingsProps {
   state: GameState;
   title: string;
-  /** Näytetään kierroksen tulokset pelaajittain. */
+  /** Show round results per player. */
   showRound?: number;
-  /** Aikajanan chipeissä näytetään vuoden lisäksi kappaleen nimi. */
+  /** Timeline chips show the track title in addition to the year. */
   detailed?: boolean;
 }
 
-/** Koko tilannenäkymä: sijoitukset, edistyminen, kivet ja pelaajien aikajanat. */
+/** Full standings view: rankings, progress, tokens, and players' timelines. */
 export function Standings({ state, title, showRound, detailed }: StandingsProps) {
   const { t } = useTranslation();
   const target = state.settings.targetCards;

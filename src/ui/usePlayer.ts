@@ -8,7 +8,7 @@ export type PlayerStatus = 'off' | 'connecting' | 'ready' | 'error';
 export interface OutputControl {
   devices: SpotifyDevice[];
   preference: DevicePreference | null;
-  /** Laite, jolla kappale soi tai soi viimeksi. */
+  /** Device on which the track is playing or last played. */
   name: string | null;
   refresh: () => void;
   select: (preference: DevicePreference | null) => void;
@@ -27,9 +27,9 @@ interface SharedPlayer {
 let shared: SharedPlayer | null = null;
 
 /**
- * Sama Spotify-soitin palvelee etusivua ja peliä. Jos edellinen soitin suljettaisiin ja uusi luotaisiin heti perään,
- * uusi selainlaite ei ehtisi rekisteröityä Spotifyssa ja ensimmäinen soitto epäonnistuisi ("Device not found").
- * Soitin suljetaan vasta, kun sitä ei ole käytetty hetkeen.
+ * The same Spotify player serves both the setup screen and the game. If the previous player were closed and a new one
+ * created immediately after, the new browser device would not register in Spotify in time and the first playback would fail ("Device not found").
+ * The player is only closed after it has been unused for a short while.
  */
 function acquirePlayer(events: PlayerEvents): { player: Promise<SpotifyPlayer>; release: () => void } {
   let lease = shared;
@@ -68,7 +68,7 @@ function acquirePlayer(events: PlayerEvents): { player: Promise<SpotifyPlayer>; 
   return { player, release };
 }
 
-/** Ottaa käyttöön Spotify-soittimen (selain Spotify-laitteena), kun `enabled` on tosi, ja vapauttaa sen, kun näkymä poistuu. */
+/** Enables the Spotify player (browser as a Spotify device) when `enabled` is true, and releases it when the view unmounts. */
 export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) => void) {
   const [player, setPlayer] = useState<SpotifyPlayer | null>(null);
   const [status, setStatus] = useState<PlayerStatus>(enabled ? 'connecting' : 'off');
@@ -116,7 +116,7 @@ export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) =
   return { player, status, playing, outputName, progress };
 }
 
-/** Soittolaitteiden lista ja käyttäjän valinta. Valinta tallentuu, ja sitä käytetään sekä etusivulla että pelissä. */
+/** List of playback devices and the user's selection. The selection is saved and used on both the setup screen and in-game. */
 export function useOutputControl(
   player: SpotifyPlayer | null,
   name: string | null,

@@ -5,7 +5,7 @@ export function normalizeText(text: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ') // sulkulisät: (Remastered), [Live] jne.
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ') // parentheticals: (Remastered), [Live], etc.
     .replace(/\s-\s.*$/, ' ') // " - 2011 Remaster"
     .replace(/&/g, ' and ')
     .replace(/[^a-z0-9]+/g, ' ')
@@ -26,14 +26,14 @@ export function shuffle<T>(items: readonly T[], random: () => number = Math.rand
   return result;
 }
 
-/** Pakan koko: reilusti yli pelaajat × kortit, koska väärät arvaukset ja ohitetut kappaleet kuluttavat pakkaa. */
+/** Deck size: well above players × cards, since wrong guesses and skipped tracks consume the deck. */
 export function deckSizeFor(playerCount: number, targetCards: number): number {
   return Math.max(60, playerCount * targetCards * 3);
 }
 
 /**
- * Poimii enintään `size` kappaletta mahdollisimman tasaisella vuosijakaumalla. Pakka muodostuu kierroksista,
- * joilla kukin vuosi esiintyy kerran, joten myös pakan alkuosa on vuosien suhteen tasapainoinen.
+ * Picks at most `size` tracks with as even a year distribution as possible. The deck is built in rounds
+ * where each year appears once, so the top of the deck is also balanced across years.
  */
 export function sampleDeck(candidates: readonly Candidate[], size: number, random: () => number = Math.random): Candidate[] {
   const byYear = new Map<number | undefined, Candidate[]>();
@@ -55,7 +55,7 @@ export function sampleDeck(candidates: readonly Candidate[], size: number, rando
   return result;
 }
 
-/** Yhdistää lähteet ja poistaa samat kappaleet. Luotettava vuosi ja Spotify-URI yhdistetään samaan kappaleeseen. */
+/** Merges sources and removes duplicate tracks. A trusted year and Spotify URI are combined onto the same track. */
 export function mergeCandidates(lists: Candidate[][]): Candidate[] {
   const byKey = new Map<string, Candidate>();
   for (const candidate of lists.flat()) {
@@ -74,7 +74,7 @@ export function mergeCandidates(lists: Candidate[][]): Candidate[] {
   return [...byKey.values()];
 }
 
-/** Palauttaa null, jos kappaletta ei voi käyttää (ei löydy / ei vuotta). Verkkovirheet heitetään eteenpäin. */
+/** Returns null if the track cannot be used (not found / no year). Network errors are rethrown. */
 export type CardResolver = (candidate: Candidate) => Promise<Card | null>;
 
 export interface Draw {
@@ -82,7 +82,7 @@ export interface Draw {
   deck: Candidate[];
 }
 
-/** Ottaa pakan päältä ensimmäisen käyttökelpoisen kappaleen ja ohittaa ne, joita ei voi ratkaista. */
+/** Takes the first usable track from the top of the deck, skipping any that cannot be resolved. */
 export async function drawCard(
   deck: Candidate[],
   resolve: CardResolver,

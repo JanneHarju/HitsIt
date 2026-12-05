@@ -168,7 +168,7 @@ function TurnView({ game }: { game: GameApi }) {
 
   useEffect(() => setPicking(null), [state.phase, state.players.length]);
 
-  // Nuolinäppäimet siirtävät valintaa ja Enter lukitsee sen.
+  // Arrow keys move the selection and Enter locks it in.
   useEffect(() => {
     if (state.phase !== 'placing') return;
     const max = active.timeline.length;

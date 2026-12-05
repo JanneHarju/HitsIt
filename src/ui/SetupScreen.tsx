@@ -48,14 +48,14 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
 
   const spotify = settings.mode === 'spotify';
 
-  // Soitin luodaan jo etusivulla, jotta soittolaitteen voi valita ja testata ennen peliä.
+  // The player is created on the setup screen so the playback device can be selected and tested before the game.
   const showError = useCallback((message: string) => setError(message), []);
   const { player, status: playerStatus, playing, outputName } = useSpotifyPlayer(spotify && loggedIn, showError);
   const output = useOutputControl(player, outputName, showError);
 
   const testSound = () => {
     if (!player) return;
-    // Selain sallii äänen vasta käyttäjän toiminnon jälkeen.
+    // Browsers only allow audio after a user action.
     player.activate();
     setError(null);
     const action = playing ? player.pause() : player.playTest();
@@ -158,11 +158,11 @@ export function SetupScreen({ authError, resume, onStart, onResume, onDiscard }:
           lists.push(await getPlaylistCandidates(playlist.id));
         }
       }
-      // Soittolistat ensin, jotta niiden Spotify-URI:t säilyvät ja pohjalistat tarkentavat vuoden.
+      // Playlists first so their Spotify URIs are preserved and base lists refine the year.
       lists.push(catalogCandidates(settings.baseListIds));
 
       const playerCount = names.length;
-      // Pakka poimitaan jokaiselle pelille uudelleen niin, että vuodet jakautuvat tasaisesti.
+      // The deck is sampled anew for each game so that years are distributed evenly.
       const deck = sampleDeck(mergeCandidates(lists), deckSizeFor(playerCount, settings.targetCards));
       if (deck.length < playerCount + 10) {
         throw new Error(t('setup.errors.deckTooSmall', { count: deck.length }));

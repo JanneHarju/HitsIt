@@ -1,8 +1,8 @@
 import type { Card } from './types';
 
 /**
- * Aikajana on aina vuoden mukaan järjestetty. Slotti i on paikka korttien i-1 ja i välissä.
- * Sijoitus on oikein, kun vuosi mahtuu naapureiden väliin – samat vuodet kelpaavat kummallekin puolelle.
+ * The timeline is always sorted by year. Slot i is the position between cards i-1 and i.
+ * Placement is correct when the year fits between its neighbors – equal years are valid on either side.
  */
 export function validSlotRange(timeline: Card[], year: number): [number, number] {
   let lo = 0;

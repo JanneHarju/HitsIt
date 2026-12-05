@@ -42,7 +42,7 @@ export async function spotifyFetch<T = unknown>(path: string, init: RequestInit 
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-// --- Soittolaitteet ---
+// --- Playback devices ---
 
 export interface SpotifyDevice {
   id: string | null;
@@ -52,7 +52,7 @@ export interface SpotifyDevice {
   is_restricted: boolean;
 }
 
-/** Laitteiden id:t eivät ole pysyviä, joten valittu laite tunnistetaan nimellä ja tyypillä. */
+/** Device IDs are not persistent, so the selected device is identified by name and type. */
 export interface DevicePreference {
   name: string;
   type: string;
@@ -65,12 +65,12 @@ export interface PlaybackState {
   item?: { duration_ms: number } | null;
 }
 
-/** Ilman tallennettua valintaa kappaleet jatkuvat laitteella, jolla musiikki soi. Tämä valinta pakottaa soiton tämän sivun omaan selainsoittimeen. */
+/** Without a saved preference, tracks continue on whichever device is playing. This preference forces playback to this page's own browser player. */
 export const BROWSER_PREFERENCE: DevicePreference = { name: 'Tämä selain', type: 'Browser' };
 
 export const isBrowserPreference = (p: DevicePreference): boolean => p.type === BROWSER_PREFERENCE.type;
 
-/** BROWSER_PREFERENCE.name on tallennettu tunniste, joten näytettävä nimi käännetään vasta esityshetkellä. */
+/** BROWSER_PREFERENCE.name is a stored identifier, so the display name is translated at render time. */
 export const deviceLabel = (name: string): string => (name === BROWSER_PREFERENCE.name ? i18n.t('common.thisBrowser') : name);
 
 export async function getDevices(): Promise<SpotifyDevice[]> {
@@ -78,7 +78,7 @@ export async function getDevices(): Promise<SpotifyDevice[]> {
   return response?.devices ?? [];
 }
 
-/** Palauttaa undefined, jos Spotifylla ei ole aktiivista soitinta (204). */
+/** Returns undefined if Spotify has no active player (204). */
 export function getPlaybackState(): Promise<PlaybackState | undefined> {
   return spotifyFetch<PlaybackState | undefined>('/me/player');
 }
@@ -87,13 +87,13 @@ export const isUsableDevice = (d: SpotifyDevice): boolean => Boolean(d.id) && !d
 
 export const isSameDevice = (d: SpotifyDevice, p: DevicePreference): boolean => d.name === p.name && d.type === p.type;
 
-/** Käyttäjän nimenomaan valitsema laite. Spotifyn "aktiivinen laite" ei kelpaa, koska se vaihtuu tauon ja muiden sovellusten mukana. */
+/** Device explicitly chosen by the user. Spotify's "active device" is not suitable because it changes on pause and across other apps. */
 export function findPreferredDevice(devices: SpotifyDevice[], preference: DevicePreference): SpotifyDevice | null {
   const usable = devices.filter(isUsableDevice);
   return usable.find((d) => isSameDevice(d, preference)) ?? usable.find((d) => d.name === preference.name) ?? null;
 }
 
-// --- Soittolistat ---
+// --- Playlists ---
 
 export interface Profile {
   id: string;
@@ -125,7 +125,7 @@ export function getProfile(): Promise<Profile> {
   return spotifyFetch<Profile>('/me');
 }
 
-/** Spotify palauttaa kappaleet vain omista tai yhteiskäyttöisistä soittolistoista, joten muut suodatetaan pois. */
+/** Spotify only returns tracks from owned or collaborative playlists, so others are filtered out. */
 export async function getMyPlaylists(profileId: string): Promise<PlaylistInfo[]> {
   const result: PlaylistInfo[] = [];
   let next: string | null = '/me/playlists?limit=50';
@@ -164,7 +164,7 @@ function playlistError(e: unknown): Error {
   return e instanceof Error ? e : new Error(String(e));
 }
 
-// --- Kappaleet ---
+// --- Tracks ---
 
 export interface RawTrack {
   type?: string;
@@ -228,7 +228,7 @@ export async function getPlaylistCandidates(
   return result;
 }
 
-// --- Haku (sisäänrakennettu hittilista) ---
+// --- Search (built-in hit list) ---
 
 const UNWANTED = ['live', 'karaoke', 'tribute', 'instrumental', 'cover', 'made famous', 'originally performed', 'remix'];
 
@@ -238,7 +238,7 @@ function hasUnwantedWord(name: string, wanted: string): boolean {
   return UNWANTED.some((word) => new RegExp(`\\b${word}\\b`).test(n) && !w.includes(word));
 }
 
-/** Valitsee hakutuloksista alkuperäisen version: nimi ja esittäjä täsmäävät, ei live/karaoke-versioita. */
+/** Picks the original version from search results: title and artist match, excluding live/karaoke versions. */
 export function pickBestMatch(results: RawTrack[], title: string, artist: string): RawTrack | null {
   const wantedTitle = normalizeText(title);
   const wantedArtist = normalizeText(artist.split(/,|\sfeat\.?\s/i)[0]);

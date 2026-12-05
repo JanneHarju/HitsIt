@@ -5,7 +5,7 @@ import { gameReducer, type Action } from '../game/reducer';
 import { createSessionResolver, saveSession, type Session } from '../session';
 import { errorMessage as message, useOutputControl, useSpotifyPlayer } from './usePlayer';
 
-/** Yhdistää pelilogiikan (reducer), kappaleiden haun ja Spotify-soiton. */
+/** Connects game logic (reducer), track fetching, and Spotify playback. */
 export function useGame(session: Session) {
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(gameReducer, session.state);
@@ -21,7 +21,7 @@ export function useGame(session: Session) {
   const [retry, setRetry] = useState(0);
   const playedKey = useRef<string | null>(null);
 
-  // Kortin nosto: vuorossa olevalle pelaajalle haetaan seuraava soitettava kappale.
+  // Card draw: fetch the next playable track for the active player.
   useEffect(() => {
     if (state.phase !== 'loading') return;
     let cancelled = false;
@@ -37,7 +37,7 @@ export function useGame(session: Session) {
     };
   }, [state.phase, retry]);
 
-  // Kappale alkaa soida heti kun kortti on nostettu eli kun "seuraava pelaaja" on painettu.
+  // Playback starts as soon as the card is drawn, i.e. when "next player" is pressed.
   const card = state.turn?.card;
   useEffect(() => {
     if (state.phase !== 'placing' || !card?.uri || !player || playedKey.current === card.key) return;
@@ -46,7 +46,7 @@ export function useGame(session: Session) {
     player.play(card.uri).catch((e) => setNotice(t('errors.useGame.playFailed', { message: message(e) })));
   }, [state.phase, card, player]);
 
-  // Seuraava kappale haetaan taustalla valmiiksi, jotta vuoronvaihto on nopea.
+  // The next track is prefetched in the background so turn transitions are fast.
   useEffect(() => {
     if (state.phase === 'placing' && state.deck[0]) resolver(state.deck[0]).catch(() => undefined);
   }, [state.phase, state.deck, resolver]);
@@ -59,7 +59,7 @@ export function useGame(session: Session) {
     saveSession({ ...session, state });
   }, [session, state]);
 
-  /** Kutsutaan napin painalluksessa: selain sallii äänen vasta käyttäjän toiminnon jälkeen. */
+  /** Called on a button press: browsers only allow audio after a user action. */
   const send = useCallback(
     (action: Action) => {
       player?.activate();

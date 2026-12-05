@@ -10,12 +10,12 @@ export interface SlotMarker {
 
 interface Props {
   cards: Card[];
-  /** Kun annettu, slotit ovat klikattavia. */
+  /** When provided, slots are clickable. */
   onSelect?: (slot: number) => void;
   selectedSlot?: number | null;
   disabledSlots?: number[];
   markers?: Record<number, SlotMarker[]>;
-  /** Slotit, joihin kortti oikeasti kuuluu (paljastuksessa). */
+  /** Slots where the card actually belongs (during reveal). */
   correctRange?: [number, number];
 }
 
@@ -30,7 +30,7 @@ export function CardFace({ card, small, style: extra }: { card: Card; small?: bo
   );
 }
 
-// Mitat vastaavat styles.css:n .card / .slot / .timeline -arvoja.
+// Dimensions match the .card / .slot / .timeline values in styles.css.
 const CARD_W = 158;
 const SLOT_W = 46;
 const GAP = 6;
@@ -41,13 +41,13 @@ const MAX_STEP_DEG = 7;
 const TOTAL_SPREAD_DEG = 45;
 const DROOP_PX = 1.3;
 
-/** Viuhkan kallistus ja kaarevuus; position on 0 aikajanan keskellä. */
+/** Fan tilt and curve; position is 0 at the center of the timeline. */
 function fanStyle(position: number, count: number): CSSProperties {
   const step = Math.min(MAX_STEP_DEG, TOTAL_SPREAD_DEG / Math.max(1, count - 1));
   return { '--rot': `${(position * step).toFixed(2)}deg`, '--dy': `${(position * position * DROOP_PX).toFixed(1)}px` } as CSSProperties;
 }
 
-/** Kuinka monta pikseliä kortit menevät päällekkäin, jotta ne mahtuvat riville (0 = mahtuvat sellaisenaan). */
+/** How many pixels cards overlap so they fit on a single row (0 = fit as-is). */
 function overlapFor(count: number, width: number): number {
   if (count < 2 || width <= 0) return 0;
   const natural = count * CARD_W + (count + 1) * SLOT_W + 2 * count * GAP;
@@ -56,7 +56,7 @@ function overlapFor(count: number, width: number): number {
   return Math.min(MAX_OVERLAP, Math.max(1, Math.ceil(needed)));
 }
 
-/** Kapealla näytöllä aikajana on pystysuora: vanhin kortti ylhäällä. Raja vastaa styles.css:n mobiilimedia-kyselyä. */
+/** On narrow screens the timeline is vertical: oldest card at the top. Breakpoint matches the mobile media query in styles.css. */
 const VERTICAL_QUERY = '(max-width: 700px)';
 
 function useVertical(): boolean {

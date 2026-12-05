@@ -5,7 +5,7 @@ import i18n from './i18n';
 import { firstReleaseYear } from './spotify/musicbrainz';
 import { searchTrack, type DevicePreference } from './spotify/api';
 
-/** spotify = oikea peli Spotify-soitolla, demo = testitila ilman ääntä (vain pohjalistojen kappaleet). */
+/** spotify = real game with Spotify playback, demo = silent test mode (built-in base lists only). */
 export type Mode = 'spotify' | 'demo';
 
 export interface Session {
@@ -15,7 +15,7 @@ export interface Session {
 }
 
 /**
- * displayOnly: aloituskortteja ei soiteta, joten niille ei tarvitse hakea Spotify-URI:a.
+ * displayOnly: starter cards are not played, so there is no need to look up a Spotify URI for them.
  */
 export function createSessionResolver(mode: Mode, checkOriginalYear: boolean, displayOnly = false): CardResolver {
   if (mode === 'demo') return createCardResolver({});
@@ -25,7 +25,7 @@ export function createSessionResolver(mode: Mode, checkOriginalYear: boolean, di
   });
 }
 
-// --- Tallennus (localStorage) ---
+// --- Storage (localStorage) ---
 
 export interface PlaylistRef {
   id: string;
@@ -41,7 +41,7 @@ export interface Settings {
   startTokens: number;
   finishRound: boolean;
   checkOriginalYear: boolean;
-  /** Valitut sisäänrakennetut pohjalistat (katso game/catalog). */
+  /** Selected built-in base lists (see game/catalog). */
   baseListIds: string[];
   selectedPlaylistIds: string[];
   extraPlaylists: PlaylistRef[];
@@ -69,7 +69,7 @@ const OUTPUT_KEY = 'hitsIt.outputDevice';
 export function loadSettings(): Settings {
   try {
     const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
-    // Aiempi "sisäänrakennettu lista" -valinta korvautui pohjalistojen valinnalla.
+    // The previous "built-in list" option was replaced by selecting base lists.
     if (stored.baseListIds === undefined && stored.useBuiltin === false) stored.baseListIds = [];
     return { ...DEFAULT_SETTINGS, playerNames: defaultPlayerNames(), ...stored };
   } catch {
@@ -81,7 +81,7 @@ export function saveSettings(settings: Settings): void {
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 }
 
-// Soittolaite on konekohtainen valinta, joten se tallennetaan erillään pelin asetuksista.
+// Playback device is a machine-specific choice, so it is stored separately from game settings.
 export function loadOutputDevice(): DevicePreference | null {
   try {
     const value = JSON.parse(localStorage.getItem(OUTPUT_KEY) ?? 'null');
@@ -96,7 +96,7 @@ export function saveOutputDevice(preference: DevicePreference | null): void {
     if (preference) localStorage.setItem(OUTPUT_KEY, JSON.stringify(preference));
     else localStorage.removeItem(OUTPUT_KEY);
   } catch {
-    // Valinta jää vain tämän istunnon ajaksi.
+    // Selection only lasts for the current session.
   }
 }
 
@@ -115,6 +115,6 @@ export function saveSession(session: Session | null): void {
     if (session && session.state.phase !== 'finished') localStorage.setItem(GAME_KEY, JSON.stringify(session));
     else localStorage.removeItem(GAME_KEY);
   } catch {
-    // Tallennus on vain turvaverkko; peli jatkuu ilman sitä.
+    // Saving is just a safety net; the game continues without it.
   }
 }
