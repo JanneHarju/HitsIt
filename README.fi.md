@@ -26,7 +26,7 @@ Avaa osoite täsmälleen `http://127.0.0.1:5173` (ei `localhost`). Spotify hyvä
 1. Mene osoitteeseen <https://developer.spotify.com/dashboard> ja luo sovellus. Sovelluksen omistajalla pitää olla Premium.
 2. Lisää **Redirect URI** täsmälleen: `http://127.0.0.1:5173/`
 3. Valitse käytettäviksi rajapinnoiksi **Web API** ja **Web Playback SDK**.
-4. Kopioi **Client ID** sovelluksen ensimmäiseen osioon ja paina *Yhdistä Spotify*.
+4. Kopioi **Client ID** sovelluksen ensimmäiseen osioon ja paina _Yhdistä Spotify_.
 
 Client ID ei ole salaisuus. Kirjautuminen käyttää PKCE-vuota, joten Client Secretiä ei tarvita eikä sitä pidä käyttää.
 
@@ -34,28 +34,28 @@ Client ID ei ole salaisuus. Kirjautuminen käyttää PKCE-vuota, joten Client Se
 
 1. **Asetukset:** yhdistä Spotify, valitse kappalelähteet, lisää 2–10 pelaajaa ja säädä asetukset.
 2. Jokainen saa yhden aloituskortin aikajanalleen.
-3. **Vuoro:** paina *Aloita peli* / *Seuraava pelaaja*. Kappale alkaa soida heti. Kappaleen tietoja ei näytetä missään.
-4. Pelaaja valitsee aikajanalta paikan (klikkaamalla tai nuolinäppäimillä) ja painaa *Lukitse valinta* (Enter).
+3. **Vuoro:** paina _Aloita peli_ / _Seuraava pelaaja_. Kappale alkaa soida heti. Kappaleen tietoja ei näytetä missään.
+4. Pelaaja valitsee aikajanalta paikan (klikkaamalla tai nuolinäppäimillä) ja painaa _Lukitse valinta_ (Enter).
 5. **Haaste:** muut pelaajat voivat käyttää kiven ja valita eri paikan. Jos vuorossa oleva on väärässä, vuorojärjestyksessä ensimmäinen oikein haastanut saa kortin.
 6. **Paljastus:** kappaleen nimi, esittäjä ja vuosi tulevat näkyviin. Isäntä rastittaa, arvasiko pelaaja kappaleen nimen ja esittäjän. Kun molemmat ovat oikein, pelaaja saa kiven (enintään 5).
 7. Kun kaikki ovat pelanneet vuoronsa, näytetään **kierroksen tilanne**: sijoitukset, korttimäärät, kivet ja kunkin kierroksen tulos.
 
-Sama vuosi käy kortin kummallekin puolelle. Kivellä voi myös ohittaa kappaleen (−1 🪙) ennen sijoitusta. Jos vuosi on selvästi väärin, sen voi korjata paljastusnäkymässä (*Vuosi väärin? Korjaa*).
+Sama vuosi käy kortin kummallekin puolelle. Kivellä voi myös ohittaa kappaleen (−1 🪙) ennen sijoitusta. Jos vuosi on selvästi väärin, sen voi korjata paljastusnäkymässä (_Vuosi väärin? Korjaa_).
 
 Keskeneräinen peli tallentuu selaimeen, ja sen voi jatkaa sivun uudelleenlatauksen jälkeen.
 
 ## Soittolaite
 
-Soittolaite valitaan etusivun *Soitin*-osion tai pelin soittimen *Soittolaite*-listasta. Etusivun *Testaa ääni* -nappi soittaa lyhyen testikappaleen, joten toimivuuden näkee ennen pelin aloitusta. Valinta muistetaan.
+Soittolaite valitaan etusivun _Soitin_-osion tai pelin soittimen _Soittolaite_-listasta. Etusivun _Testaa ääni_ -nappi soittaa lyhyen testikappaleen, joten toimivuuden näkee ennen pelin aloitusta. Valinta muistetaan.
 
 - **Automaattinen (oletus):** kappale soi laitteella, jolla Spotify soittaa juuri nyt (esim. Sonos, Chromecast, älykaiutin tai TV). Aloita siis musiikki haluamallasi laitteella Spotify-sovelluksessa ennen peliä. Jos mikään ei soi, kappale soi laitteella, jolla peli soitti viimeksi, ja ensimmäisellä kerralla selaimessa. Jos siirrät soiton kesken pelin toiselle laitteelle Spotifyssa, peli seuraa perässä.
 - **Tämä selain tai tietty laite:** kappale soi aina valitulla laitteella riippumatta siitä, mikä laite on Spotifyssa aktiivinen. Laite näkyy listassa, kun se on päällä ja Spotify listaa sen. Paina ↻, jos laite ei näy. Jos valittua laitetta ei löydy, peli ilmoittaa siitä ja soittaa kappaleen selaimessa.
 - Tauko, jatko, alusta ja äänenvoimakkuus ohjaavat laitetta, jolla kappale soi, ja laitteen voi vaihtaa kesken kappaleen.
-- Spotify antaa ulkopuolisille sovelluksille vain osan laitteista: Sonos- ja muut lähiverkon kaiuttimet puuttuvat listasta tai ovat harmaana (*Spotify ei salli ohjausta*), eikä niitä silloin voi ohjata. Tämä on Spotifyn rajoitus. Kiertotie on valita *Tämä selain* ja asettaa kaiutin tietokoneen äänilähdöksi AirPlayllä (macOS: ohjauskeskus → Ääni).
+- Spotify antaa ulkopuolisille sovelluksille vain osan laitteista: Sonos- ja muut lähiverkon kaiuttimet puuttuvat listasta tai ovat harmaana (_Spotify ei salli ohjausta_), eikä niitä silloin voi ohjata. Tämä on Spotifyn rajoitus. Kiertotie on valita _Tämä selain_ ja asettaa kaiutin tietokoneen äänilähdöksi AirPlayllä (macOS: ohjauskeskus → Ääni).
 
 ## Kappalelähteet ja julkaisuvuosi
 
-- **Pohjalistat:** noin 4 500 sisäänrakennettua kappaletta (suomi, englanti ja muut kielet), jotka voi valita yhdeksi tai useammaksi listaksi: *Sekalainen*, *Suomalainen*, *Englanninkielinen*, *Muut kielet*, *Rock*, *Pop*, *Disco ja tanssi*, *Hip hop ja R&B*, *Iskelmä* ja *Klassikot*. Listoissa on tarkoituksella päällekkäisyyksiä, ja samat kappaleet yhdistetään.
+- **Pohjalistat:** noin 4 500 sisäänrakennettua kappaletta (suomi, englanti ja muut kielet), jotka voi valita yhdeksi tai useammaksi listaksi: _Sekalainen_, _Suomalainen_, _Englanninkielinen_, _Muut kielet_, _Rock_, _Pop_, _Disco ja tanssi_, _Hip hop ja R&B_, _Iskelmä_ ja _Klassikot_. Listoissa on tarkoituksella päällekkäisyyksiä, ja samat kappaleet yhdistetään.
 - **Uusi pakka joka pelille:** peli poimii pohjalistoista (ja valituista omista soittolistoista) satunnaisesti pakan, jossa on reilusti enemmän kappaleita kuin peliin tarvitaan (3 × pelaajat × voittoraja, vähintään 60). Pakka poimitaan niin, että julkaisuvuodet jakautuvat mahdollisimman tasaisesti, joten kaikki vuosikymmenet tulevat mukaan ja kappaleet vaihtelevat pelistä toiseen. Kappaleet haetaan Spotifysta soitettaessa.
 - **Klassikot:** alkuperäinen yli 200 kappaleen lista, jonka julkaisuvuodet on tarkistettu. Sen kappaleet pitävät myös sekalaisen listan vuodet oikeina.
 - **Omat soittolistat:** valitse omia tai yhteiskäyttöisiä soittolistoja tai liitä linkki. Spotify antaa kappaleet vain näistä, eikä toisen tekemää listaa voi lukea. Kopioi se ensin omaan kirjastoosi.
@@ -67,7 +67,7 @@ Pohjalistat ovat tekstitiedostoja kansiossa `src/game/catalog/`, ja jokainen riv
 
 ## Testitila
 
-*Testitila (ei ääntä)* pelaa pohjalistojen kappaleilla ilman Spotifya. Se sopii pelin kokeiluun ja kehitykseen.
+_Testitila (ei ääntä)_ pelaa pohjalistojen kappaleilla ilman Spotifya. Se sopii pelin kokeiluun ja kehitykseen.
 
 ## Komennot
 
@@ -81,12 +81,12 @@ npm run preview    # tuotantobuildin esikatselu osoitteessa 127.0.0.1:5173
 
 ## Rakenne
 
-| Polku | Sisältö |
-| --- | --- |
-| `src/game/` | Pelilogiikka: säännöt (`rules.ts`), tilakone (`reducer.ts`), pakka ja kortin nosto (`deck.ts`, `resolver.ts`), klassikkolista (`builtinTracks.ts`) ja pohjalistat (`catalog/`) |
-| `src/spotify/` | PKCE-kirjautuminen, Web API, Web Playback SDK -soitin ja MusicBrainz-vuositarkistus |
-| `src/ui/` | React-näkymät: asetukset, peli, aikajana, tilannetaulut |
-| `src/session.ts` | Istunto, asetusten ja pelin tallennus |
+| Polku            | Sisältö                                                                                                                                                                        |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/game/`      | Pelilogiikka: säännöt (`rules.ts`), tilakone (`reducer.ts`), pakka ja kortin nosto (`deck.ts`, `resolver.ts`), klassikkolista (`builtinTracks.ts`) ja pohjalistat (`catalog/`) |
+| `src/spotify/`   | PKCE-kirjautuminen, Web API, Web Playback SDK -soitin ja MusicBrainz-vuositarkistus                                                                                            |
+| `src/ui/`        | React-näkymät: asetukset, peli, aikajana, tilannetaulut                                                                                                                        |
+| `src/session.ts` | Istunto, asetusten ja pelin tallennus                                                                                                                                          |
 
 ## Vianetsintä
 

@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { drawCard } from '../game/deck';
-import { gameReducer, type Action } from '../game/reducer';
-import { createSessionResolver, saveSession, type Session } from '../session';
-import { errorMessage as message, useOutputControl, useSpotifyPlayer } from './usePlayer';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { drawCard } from "../game/deck";
+import { gameReducer, type Action } from "../game/reducer";
+import { createSessionResolver, saveSession, type Session } from "../session";
+import { errorMessage as message, useOutputControl, useSpotifyPlayer } from "./usePlayer";
 
 /** Connects game logic (reducer), track fetching, and Spotify playback. */
 export function useGame(session: Session) {
@@ -15,7 +15,13 @@ export function useGame(session: Session) {
   );
 
   const [notice, setNotice] = useState<string | null>(null);
-  const { player, status: playerStatus, playing, outputName, progress } = useSpotifyPlayer(session.mode === 'spotify', setNotice);
+  const {
+    player,
+    status: playerStatus,
+    playing,
+    outputName,
+    progress,
+  } = useSpotifyPlayer(session.mode === "spotify", setNotice);
   const output = useOutputControl(player, outputName, setNotice);
   const [drawError, setDrawError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
@@ -23,13 +29,15 @@ export function useGame(session: Session) {
 
   // Card draw: fetch the next playable track for the active player.
   useEffect(() => {
-    if (state.phase !== 'loading') return;
+    if (state.phase !== "loading") return;
     let cancelled = false;
     setDrawError(null);
     drawCard(state.deck, resolver)
       .then((draw) => {
         if (cancelled) return;
-        dispatch(draw ? { type: 'CARD_DRAWN', card: draw.card, deck: draw.deck } : { type: 'DECK_EMPTY' });
+        dispatch(
+          draw ? { type: "CARD_DRAWN", card: draw.card, deck: draw.deck } : { type: "DECK_EMPTY" },
+        );
       })
       .catch((e) => !cancelled && setDrawError(message(e)));
     return () => {
@@ -40,19 +48,23 @@ export function useGame(session: Session) {
   // Playback starts as soon as the card is drawn, i.e. when "next player" is pressed.
   const card = state.turn?.card;
   useEffect(() => {
-    if (state.phase !== 'placing' || !card?.uri || !player || playedKey.current === card.key) return;
+    if (state.phase !== "placing" || !card?.uri || !player || playedKey.current === card.key)
+      return;
     playedKey.current = card.key;
     setNotice(null);
-    player.play(card.uri).catch((e) => setNotice(t('errors.useGame.playFailed', { message: message(e) })));
+    player
+      .play(card.uri)
+      .catch((e) => setNotice(t("errors.useGame.playFailed", { message: message(e) })));
   }, [state.phase, card, player]);
 
   // The next track is prefetched in the background so turn transitions are fast.
   useEffect(() => {
-    if (state.phase === 'placing' && state.deck[0]) resolver(state.deck[0]).catch(() => undefined);
+    if (state.phase === "placing" && state.deck[0]) resolver(state.deck[0]).catch(() => undefined);
   }, [state.phase, state.deck, resolver]);
 
   useEffect(() => {
-    if (['ready', 'standings', 'finished'].includes(state.phase)) player?.pause().catch(() => undefined);
+    if (["ready", "standings", "finished"].includes(state.phase))
+      player?.pause().catch(() => undefined);
   }, [state.phase, player]);
 
   useEffect(() => {

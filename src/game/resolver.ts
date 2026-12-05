@@ -1,5 +1,5 @@
-import type { CardResolver } from './deck';
-import { MIN_YEAR, type Candidate, type Card } from './types';
+import type { CardResolver } from "./deck";
+import { MIN_YEAR, type Candidate, type Card } from "./types";
 
 export interface SearchHit {
   uri: string;
@@ -14,7 +14,10 @@ export interface ResolverOptions {
   firstYear?: (isrc: string) => Promise<number | null>;
 }
 
-async function resolveCandidate(candidate: Candidate, options: ResolverOptions): Promise<Card | null> {
+async function resolveCandidate(
+  candidate: Candidate,
+  options: ResolverOptions,
+): Promise<Card | null> {
   let { uri, year, isrc } = candidate;
 
   if (!uri && options.search) {

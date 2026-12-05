@@ -1,12 +1,12 @@
-import type { CardResolver } from './game/deck';
-import { STATE_VERSION, type GameState } from './game/reducer';
-import { createCardResolver } from './game/resolver';
-import i18n from './i18n';
-import { firstReleaseYear } from './spotify/musicbrainz';
-import { searchTrack, type DevicePreference } from './spotify/api';
+import type { CardResolver } from "./game/deck";
+import { STATE_VERSION, type GameState } from "./game/reducer";
+import { createCardResolver } from "./game/resolver";
+import i18n from "./i18n";
+import { firstReleaseYear } from "./spotify/musicbrainz";
+import { searchTrack, type DevicePreference } from "./spotify/api";
 
 /** spotify = real game with Spotify playback, demo = silent test mode (built-in base lists only). */
-export type Mode = 'spotify' | 'demo';
+export type Mode = "spotify" | "demo";
 
 export interface Session {
   mode: Mode;
@@ -17,8 +17,12 @@ export interface Session {
 /**
  * displayOnly: starter cards are not played, so there is no need to look up a Spotify URI for them.
  */
-export function createSessionResolver(mode: Mode, checkOriginalYear: boolean, displayOnly = false): CardResolver {
-  if (mode === 'demo') return createCardResolver({});
+export function createSessionResolver(
+  mode: Mode,
+  checkOriginalYear: boolean,
+  displayOnly = false,
+): CardResolver {
+  if (mode === "demo") return createCardResolver({});
   return createCardResolver({
     search: displayOnly ? undefined : searchTrack,
     firstYear: checkOriginalYear ? firstReleaseYear : undefined,
@@ -47,28 +51,29 @@ export interface Settings {
   extraPlaylists: PlaylistRef[];
 }
 
-export const defaultPlayerNames = (): string[] => [1, 2].map((n) => i18n.t('setup.players.defaultName', { n }));
+export const defaultPlayerNames = (): string[] =>
+  [1, 2].map((n) => i18n.t("setup.players.defaultName", { n }));
 
 export const DEFAULT_SETTINGS: Settings = {
-  clientId: '',
-  mode: 'spotify',
+  clientId: "",
+  mode: "spotify",
   playerNames: defaultPlayerNames(),
   targetCards: 10,
   startTokens: 2,
   finishRound: true,
   checkOriginalYear: true,
-  baseListIds: ['mixed'],
+  baseListIds: ["mixed"],
   selectedPlaylistIds: [],
   extraPlaylists: [],
 };
 
-const SETTINGS_KEY = 'hitsIt.settings';
-const GAME_KEY = 'hitsIt.game';
-const OUTPUT_KEY = 'hitsIt.outputDevice';
+const SETTINGS_KEY = "hitsIt.settings";
+const GAME_KEY = "hitsIt.game";
+const OUTPUT_KEY = "hitsIt.outputDevice";
 
 export function loadSettings(): Settings {
   try {
-    const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}');
+    const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? "{}");
     // The previous "built-in list" option was replaced by selecting base lists.
     if (stored.baseListIds === undefined && stored.useBuiltin === false) stored.baseListIds = [];
     return { ...DEFAULT_SETTINGS, playerNames: defaultPlayerNames(), ...stored };
@@ -84,8 +89,10 @@ export function saveSettings(settings: Settings): void {
 // Playback device is a machine-specific choice, so it is stored separately from game settings.
 export function loadOutputDevice(): DevicePreference | null {
   try {
-    const value = JSON.parse(localStorage.getItem(OUTPUT_KEY) ?? 'null');
-    return typeof value?.name === 'string' && typeof value?.type === 'string' ? { name: value.name, type: value.type } : null;
+    const value = JSON.parse(localStorage.getItem(OUTPUT_KEY) ?? "null");
+    return typeof value?.name === "string" && typeof value?.type === "string"
+      ? { name: value.name, type: value.type }
+      : null;
   } catch {
     return null;
   }
@@ -102,8 +109,9 @@ export function saveOutputDevice(preference: DevicePreference | null): void {
 
 export function loadSession(): Session | null {
   try {
-    const session: Session | null = JSON.parse(localStorage.getItem(GAME_KEY) ?? 'null');
-    if (!session || session.state?.version !== STATE_VERSION || session.state.phase === 'finished') return null;
+    const session: Session | null = JSON.parse(localStorage.getItem(GAME_KEY) ?? "null");
+    if (!session || session.state?.version !== STATE_VERSION || session.state.phase === "finished")
+      return null;
     return session;
   } catch {
     return null;
@@ -112,7 +120,8 @@ export function loadSession(): Session | null {
 
 export function saveSession(session: Session | null): void {
   try {
-    if (session && session.state.phase !== 'finished') localStorage.setItem(GAME_KEY, JSON.stringify(session));
+    if (session && session.state.phase !== "finished")
+      localStorage.setItem(GAME_KEY, JSON.stringify(session));
     else localStorage.removeItem(GAME_KEY);
   } catch {
     // Saving is just a safety net; the game continues without it.

@@ -1,31 +1,37 @@
-import type { CSSProperties } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { GameState } from '../game/reducer';
-import type { Player } from '../game/types';
-import { playerColor } from './colors';
+import type { CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
+import type { GameState } from "../game/reducer";
+import type { Player } from "../game/types";
+import { playerColor } from "./colors";
 
-const tokens = (n: number) => (n > 0 ? '🪙'.repeat(n) : '–');
+const tokens = (n: number) => (n > 0 ? "🪙".repeat(n) : "–");
 
 function ranked(players: Player[]): Player[] {
-  return [...players].sort((a, b) => b.timeline.length - a.timeline.length || b.tokens - a.tokens || a.id - b.id);
+  return [...players].sort(
+    (a, b) => b.timeline.length - a.timeline.length || b.tokens - a.tokens || a.id - b.id,
+  );
 }
 
 /** Compact standings board on the side of the game screen. */
 export function Scoreboard({ state }: { state: GameState }) {
   const { t } = useTranslation();
-  const active = state.phase === 'finished' ? -1 : state.players[state.turnIndex].id;
+  const active = state.phase === "finished" ? -1 : state.players[state.turnIndex].id;
   return (
     <aside className="scoreboard">
-      <h3>{t('standings.title')}</h3>
+      <h3>{t("standings.title")}</h3>
       <ul>
         {state.players.map((p) => (
-          <li key={p.id} className={p.id === active ? 'active' : ''} style={{ '--c': playerColor(p.id) } as CSSProperties}>
+          <li
+            key={p.id}
+            className={p.id === active ? "active" : ""}
+            style={{ "--c": playerColor(p.id) } as CSSProperties}
+          >
             <span className="dot" />
             <span className="name">{p.name}</span>
             <span className="count">
               {p.timeline.length}/{state.settings.targetCards}
             </span>
-            <span className="tokens" title={t('standings.tokens')}>
+            <span className="tokens" title={t("standings.tokens")}>
               {tokens(p.tokens)}
             </span>
           </li>
@@ -55,16 +61,26 @@ export function Standings({ state, title, showRound, detailed }: StandingsProps)
       <h2>{title}</h2>
       <ol>
         {ranked(state.players).map((p, rank) => {
-          const result = showRound === undefined ? undefined : state.results.find((r) => r.round === showRound && r.playerId === p.id);
-          const winner = result?.winnerId !== null && result?.winnerId !== undefined ? state.players.find((x) => x.id === result.winnerId) : undefined;
+          const result =
+            showRound === undefined
+              ? undefined
+              : state.results.find((r) => r.round === showRound && r.playerId === p.id);
+          const winner =
+            result?.winnerId !== null && result?.winnerId !== undefined
+              ? state.players.find((x) => x.id === result.winnerId)
+              : undefined;
           return (
-            <li key={p.id} className={winners.has(p.id) ? 'winner' : ''} style={{ '--c': playerColor(p.id) } as CSSProperties}>
-              <span className="rank">{winners.has(p.id) ? '🏆' : rank + 1}</span>
+            <li
+              key={p.id}
+              className={winners.has(p.id) ? "winner" : ""}
+              style={{ "--c": playerColor(p.id) } as CSSProperties}
+            >
+              <span className="rank">{winners.has(p.id) ? "🏆" : rank + 1}</span>
               <div className="who">
                 <div className="who-head">
                   <span className="name">{p.name}</span>
                   <span className="count">
-                    {t('standings.cards', { current: p.timeline.length, target })}
+                    {t("standings.cards", { current: p.timeline.length, target })}
                   </span>
                   <span className="tokens">{tokens(p.tokens)}</span>
                 </div>
@@ -80,12 +96,18 @@ export function Standings({ state, title, showRound, detailed }: StandingsProps)
                 </div>
               </div>
               {result && (
-                <div className={`last ${result.activeCorrect ? 'ok' : winner ? 'stolen' : 'miss'}`}>
-                  <strong>{result.activeCorrect ? t('standings.correct') : winner ? t('standings.stolen', { name: winner.name }) : t('standings.wrong')}</strong>
+                <div className={`last ${result.activeCorrect ? "ok" : winner ? "stolen" : "miss"}`}>
+                  <strong>
+                    {result.activeCorrect
+                      ? t("standings.correct")
+                      : winner
+                        ? t("standings.stolen", { name: winner.name })
+                        : t("standings.wrong")}
+                  </strong>
                   <span>
                     {result.card.title} ({result.card.year})
                   </span>
-                  {result.tokenEarned && <span>{t('standings.bonus')}</span>}
+                  {result.tokenEarned && <span>{t("standings.bonus")}</span>}
                 </div>
               )}
             </li>

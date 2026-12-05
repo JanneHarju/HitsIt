@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { loadOutputDevice, saveOutputDevice } from '../session';
-import type { DevicePreference, SpotifyDevice } from '../spotify/api';
-import { SpotifyPlayer, type PlayerEvents, type Progress } from '../spotify/player';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { loadOutputDevice, saveOutputDevice } from "../session";
+import type { DevicePreference, SpotifyDevice } from "../spotify/api";
+import { SpotifyPlayer, type PlayerEvents, type Progress } from "../spotify/player";
 
-export type PlayerStatus = 'off' | 'connecting' | 'ready' | 'error';
+export type PlayerStatus = "off" | "connecting" | "ready" | "error";
 
 export interface OutputControl {
   devices: SpotifyDevice[];
@@ -31,7 +31,10 @@ let shared: SharedPlayer | null = null;
  * created immediately after, the new browser device would not register in Spotify in time and the first playback would fail ("Device not found").
  * The player is only closed after it has been unused for a short while.
  */
-function acquirePlayer(events: PlayerEvents): { player: Promise<SpotifyPlayer>; release: () => void } {
+function acquirePlayer(events: PlayerEvents): {
+  player: Promise<SpotifyPlayer>;
+  release: () => void;
+} {
   let lease = shared;
   let player: Promise<SpotifyPlayer>;
   if (lease) {
@@ -62,7 +65,10 @@ function acquirePlayer(events: PlayerEvents): { player: Promise<SpotifyPlayer>; 
     if (held.users > 0) return;
     held.closeTimer = setTimeout(() => {
       if (shared === held) shared = null;
-      held.player.then((p) => p.disconnect(), () => undefined);
+      held.player.then(
+        (p) => p.disconnect(),
+        () => undefined,
+      );
     }, CLOSE_DELAY_MS);
   };
   return { player, release };
@@ -71,7 +77,7 @@ function acquirePlayer(events: PlayerEvents): { player: Promise<SpotifyPlayer>; 
 /** Enables the Spotify player (browser as a Spotify device) when `enabled` is true, and releases it when the view unmounts. */
 export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) => void) {
   const [player, setPlayer] = useState<SpotifyPlayer | null>(null);
-  const [status, setStatus] = useState<PlayerStatus>(enabled ? 'connecting' : 'off');
+  const [status, setStatus] = useState<PlayerStatus>(enabled ? "connecting" : "off");
   const [playing, setPlaying] = useState(false);
   const [outputName, setOutputName] = useState<string | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -83,12 +89,12 @@ export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) =
   useEffect(() => {
     if (!enabled) {
       setPlayer(null);
-      setStatus('off');
+      setStatus("off");
       setPlaying(false);
       setProgress(null);
       return;
     }
-    setStatus('connecting');
+    setStatus("connecting");
     let cancelled = false;
     const lease = acquirePlayer({
       onPlayingChange: setPlaying,
@@ -100,11 +106,11 @@ export function useSpotifyPlayer(enabled: boolean, onNotice: (message: string) =
       .then((p) => {
         if (cancelled) return;
         setPlayer(p);
-        setStatus('ready');
+        setStatus("ready");
       })
       .catch((e) => {
         if (cancelled) return;
-        setStatus('error');
+        setStatus("error");
         notice.current(errorMessage(e));
       });
     return () => {
@@ -126,7 +132,10 @@ export function useOutputControl(
   const [preference, setPreference] = useState<DevicePreference | null>(loadOutputDevice);
 
   const refresh = useCallback(() => {
-    player?.listDevices().then(setDevices).catch((e) => onNotice(errorMessage(e)));
+    player
+      ?.listDevices()
+      .then(setDevices)
+      .catch((e) => onNotice(errorMessage(e)));
   }, [player, onNotice]);
 
   useEffect(() => {

@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { deviceLabel } from '../spotify/api';
-import { progressAt, type Progress } from '../spotify/player';
-import { DevicePicker } from './DevicePicker';
-import type { OutputControl, PlayerStatus } from './usePlayer';
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { deviceLabel } from "../spotify/api";
+import { progressAt, type Progress } from "../spotify/player";
+import { DevicePicker } from "./DevicePicker";
+import type { OutputControl, PlayerStatus } from "./usePlayer";
 
 interface Props {
   status: PlayerStatus;
@@ -17,7 +17,7 @@ interface Props {
 
 const formatTime = (ms: number) => {
   const total = Math.floor(ms / 1000);
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 };
 
 /** Track progress bar and timestamps. Display-only; seeking is not allowed. */
@@ -41,7 +41,7 @@ function ProgressBar({ progress }: { progress: Progress }) {
       <div
         className="np-progress"
         role="progressbar"
-        aria-label={t('player.progress')}
+        aria-label={t("player.progress")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(ratio * 100)}
@@ -50,31 +50,39 @@ function ProgressBar({ progress }: { progress: Progress }) {
       </div>
       <div className="np-times">
         <span>{formatTime(position)}</span>
-        <span>{progress.durationMs > 0 ? formatTime(progress.durationMs) : '–:––'}</span>
+        <span>{progress.durationMs > 0 ? formatTime(progress.durationMs) : "–:––"}</span>
       </div>
     </div>
   );
 }
 
 /** Track info is hidden: only playback state and controls are shown. */
-export function NowPlaying({ status, playing, progress, output, onToggle, onRestart, onVolume }: Props) {
+export function NowPlaying({
+  status,
+  playing,
+  progress,
+  output,
+  onToggle,
+  onRestart,
+  onVolume,
+}: Props) {
   const { t } = useTranslation();
   const label =
-    status === 'off'
-      ? t('player.testMode')
-      : status === 'connecting'
-        ? t('player.connecting')
-        : status === 'error'
-          ? t('player.unavailable')
+    status === "off"
+      ? t("player.testMode")
+      : status === "connecting"
+        ? t("player.connecting")
+        : status === "error"
+          ? t("player.unavailable")
           : playing
             ? output.name
-              ? t('player.playingOn', { name: deviceLabel(output.name) })
-              : t('player.playing')
-            : t('player.paused');
+              ? t("player.playingOn", { name: deviceLabel(output.name) })
+              : t("player.playing")
+            : t("player.paused");
 
   return (
     <div className="now-playing">
-      <div className={`mystery${playing ? ' playing' : ''}`} aria-hidden>
+      <div className={`mystery${playing ? " playing" : ""}`} aria-hidden>
         <div className="eq">
           <i />
           <i />
@@ -86,13 +94,23 @@ export function NowPlaying({ status, playing, progress, output, onToggle, onRest
       </div>
       <div className="np-side">
         <span className="np-label">{label}</span>
-        {status === 'ready' && progress && <ProgressBar progress={progress} />}
-        {status === 'ready' && (
+        {status === "ready" && progress && <ProgressBar progress={progress} />}
+        {status === "ready" && (
           <div className="np-controls">
-            <button type="button" className="icon-btn" onClick={onToggle} title={t('player.togglePause')}>
-              {playing ? '⏸' : '▶'}
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onToggle}
+              title={t("player.togglePause")}
+            >
+              {playing ? "⏸" : "▶"}
             </button>
-            <button type="button" className="icon-btn" onClick={onRestart} title={t('player.restart')}>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={onRestart}
+              title={t("player.restart")}
+            >
               ↺
             </button>
             <input
@@ -100,12 +118,12 @@ export function NowPlaying({ status, playing, progress, output, onToggle, onRest
               min={0}
               max={100}
               defaultValue={80}
-              aria-label={t('player.volume')}
+              aria-label={t("player.volume")}
               onChange={(e) => onVolume(Number(e.target.value) / 100)}
             />
           </div>
         )}
-        {status === 'ready' && (
+        {status === "ready" && (
           <div className="np-controls">
             <DevicePicker output={output} />
           </div>

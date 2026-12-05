@@ -1,14 +1,14 @@
 const PLAYER_COLORS = [
-  '#ff4fa3',
-  '#29d3ff',
-  '#ffd23f',
-  '#7cf29a',
-  '#b388ff',
-  '#ff8a4c',
-  '#4cc2ff',
-  '#ff6b6b',
-  '#5eead4',
-  '#f0abfc',
+  "#ff4fa3",
+  "#29d3ff",
+  "#ffd23f",
+  "#7cf29a",
+  "#b388ff",
+  "#ff8a4c",
+  "#4cc2ff",
+  "#ff6b6b",
+  "#5eead4",
+  "#f0abfc",
 ];
 
 export function playerColor(id: number): string {

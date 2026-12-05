@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { loadSession, saveSession, type Session } from './session';
-import { completeLoginFromUrl } from './spotify/auth';
-import { GameScreen } from './ui/GameScreen';
-import { SetupScreen } from './ui/SetupScreen';
+import { useEffect, useState } from "react";
+import { loadSession, saveSession, type Session } from "./session";
+import { completeLoginFromUrl } from "./spotify/auth";
+import { GameScreen } from "./ui/GameScreen";
+import { SetupScreen } from "./ui/SetupScreen";
 
 export function App() {
   const [ready, setReady] = useState(false);
@@ -17,7 +17,12 @@ export function App() {
     });
   }, []);
 
-  if (!ready) return <div className="loading"><div className="spinner" /></div>;
+  if (!ready)
+    return (
+      <div className="loading">
+        <div className="spinner" />
+      </div>
+    );
 
   if (session) {
     return (

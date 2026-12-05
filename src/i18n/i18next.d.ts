@@ -1,9 +1,9 @@
-import 'i18next';
-import type fi from './locales/fi';
+import "i18next";
+import type fi from "./locales/fi";
 
-declare module 'i18next' {
+declare module "i18next" {
   interface CustomTypeOptions {
-    defaultNS: 'translation';
+    defaultNS: "translation";
     resources: { translation: typeof fi };
   }
 }

@@ -1,14 +1,14 @@
-import type { Candidate, Card } from './types';
+import type { Candidate, Card } from "./types";
 
 export function normalizeText(text: string): string {
   return text
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
-    .replace(/\([^)]*\)|\[[^\]]*\]/g, ' ') // parentheticals: (Remastered), [Live], etc.
-    .replace(/\s-\s.*$/, ' ') // " - 2011 Remaster"
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\([^)]*\)|\[[^\]]*\]/g, " ") // parentheticals: (Remastered), [Live], etc.
+    .replace(/\s-\s.*$/, " ") // " - 2011 Remaster"
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
 
@@ -35,7 +35,11 @@ export function deckSizeFor(playerCount: number, targetCards: number): number {
  * Picks at most `size` tracks with as even a year distribution as possible. The deck is built in rounds
  * where each year appears once, so the top of the deck is also balanced across years.
  */
-export function sampleDeck(candidates: readonly Candidate[], size: number, random: () => number = Math.random): Candidate[] {
+export function sampleDeck(
+  candidates: readonly Candidate[],
+  size: number,
+  random: () => number = Math.random,
+): Candidate[] {
   const byYear = new Map<number | undefined, Candidate[]>();
   for (const candidate of candidates) {
     const bucket = byYear.get(candidate.year);

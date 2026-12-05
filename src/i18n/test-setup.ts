@@ -1,3 +1,3 @@
-import i18n from './index';
+import i18n from "./index";
 
-await i18n.changeLanguage('fi');
+await i18n.changeLanguage("fi");

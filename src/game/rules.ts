@@ -1,4 +1,4 @@
-import type { Card } from './types';
+import type { Card } from "./types";
 
 /**
  * The timeline is always sorted by year. Slot i is the position between cards i-1 and i.

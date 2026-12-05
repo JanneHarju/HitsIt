@@ -28,7 +28,7 @@ Open exactly `http://127.0.0.1:5173` (not `localhost`). Spotify only accepts 127
 1. Go to <https://developer.spotify.com/dashboard> and create an app. The app owner needs Premium.
 2. Add this **Redirect URI** exactly: `http://127.0.0.1:5173/`
 3. Select **Web API** and **Web Playback SDK**.
-4. Copy the **Client ID** into the first section of the app and press *Connect Spotify*.
+4. Copy the **Client ID** into the first section of the app and press _Connect Spotify_.
 
 The Client ID is not a secret. Sign-in uses the PKCE flow, so no Client Secret is needed or should be used.
 
@@ -36,28 +36,28 @@ The Client ID is not a secret. Sign-in uses the PKCE flow, so no Client Secret i
 
 1. **Setup:** connect Spotify, choose track sources, add 2–10 players and adjust the settings.
 2. Everyone gets one starting card on their timeline.
-3. **Turn:** press *Start game* / *Next player*. The song starts playing immediately. Song details are not shown anywhere.
-4. The player picks a place on the timeline (by clicking or with the arrow keys) and presses *Lock in* (Enter).
+3. **Turn:** press _Start game_ / _Next player_. The song starts playing immediately. Song details are not shown anywhere.
+4. The player picks a place on the timeline (by clicking or with the arrow keys) and presses _Lock in_ (Enter).
 5. **Challenge:** the other players can spend a stone and pick a different place. If the active player is wrong, the first correct challenger in turn order gets the card.
 6. **Reveal:** the song title, artist and year are shown. The host ticks whether the player guessed the title and artist. When both are correct, the player gets a stone (at most 5).
 7. When everyone has had their turn, the **round standings** are shown: rankings, card counts, stones and each round's result.
 
-The same year is valid on both sides of a card. A stone can also be used to skip a song (−1 🪙) before placing. If the year is clearly wrong, fix it in the reveal view (*Wrong year? Fix it*).
+The same year is valid on both sides of a card. A stone can also be used to skip a song (−1 🪙) before placing. If the year is clearly wrong, fix it in the reveal view (_Wrong year? Fix it_).
 
 An unfinished game is saved in the browser and can be resumed after reloading the page.
 
 ## Playback device
 
-Choose the device in the *Player* section of the start screen or from the *Playback device* list in the game. The *Test sound* button on the start screen plays a short test track so you can check that sound works before starting. The choice is remembered.
+Choose the device in the _Player_ section of the start screen or from the _Playback device_ list in the game. The _Test sound_ button on the start screen plays a short test track so you can check that sound works before starting. The choice is remembered.
 
 - **Automatic (default):** the song plays on the device Spotify is currently playing on (e.g. Sonos, Chromecast, a smart speaker or a TV). Start music on the device you want in the Spotify app before the game. If nothing is playing, the song plays on the device the game last used, and in the browser the first time. If you move playback to another device in Spotify mid-game, the game follows.
 - **This browser or a specific device:** the song always plays on the chosen device regardless of which device is active in Spotify. Press ↻ if the device does not show up. If the chosen device is not found, the game says so and plays the song in the browser.
 - Pause, resume, restart and volume control the device the song is playing on, and the device can be changed mid-song.
-- Spotify only lets third-party apps control some devices: Sonos and other LAN speakers are missing from the list or greyed out (*Spotify does not allow control*) and cannot be controlled. This is a Spotify limitation. The workaround is to choose *This browser* and set the speaker as the computer's audio output via AirPlay (macOS: Control Centre → Sound).
+- Spotify only lets third-party apps control some devices: Sonos and other LAN speakers are missing from the list or greyed out (_Spotify does not allow control_) and cannot be controlled. This is a Spotify limitation. The workaround is to choose _This browser_ and set the speaker as the computer's audio output via AirPlay (macOS: Control Centre → Sound).
 
 ## Track sources and release year
 
-- **Base lists:** about 4,500 built-in tracks (Finnish, English and other languages) that can be combined: *Mixed*, *Finnish*, *English*, *Other languages*, *Rock*, *Pop*, *Disco and dance*, *Hip hop and R&B*, *Iskelmä* and *Classics*. The lists intentionally overlap, and duplicate tracks are merged.
+- **Base lists:** about 4,500 built-in tracks (Finnish, English and other languages) that can be combined: _Mixed_, _Finnish_, _English_, _Other languages_, _Rock_, _Pop_, _Disco and dance_, _Hip hop and R&B_, _Iskelmä_ and _Classics_. The lists intentionally overlap, and duplicate tracks are merged.
 - **A new deck every game:** the game draws a deck from the base lists (and the selected own playlists) with far more tracks than needed (3 × players × target cards, at least 60). The deck is sampled so release years are distributed as evenly as possible.
 - **Classics:** the original list of over 200 tracks with verified release years.
 - **Own playlists:** select your own or collaborative playlists or paste a link. Spotify only provides tracks from these; someone else's playlist cannot be read, so copy it to your own library first.
@@ -73,7 +73,7 @@ Translations are typed TypeScript files in `src/i18n/locales/`. `fi.ts` is the s
 
 ## Test mode
 
-*Test mode (no sound)* plays tracks from the base lists without Spotify. It suits trying out the game and development.
+_Test mode (no sound)_ plays tracks from the base lists without Spotify. It suits trying out the game and development.
 
 ## Commands
 

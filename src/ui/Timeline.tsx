@@ -1,7 +1,7 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { Card } from '../game/types';
-import { cardHue } from './colors';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useTranslation } from "react-i18next";
+import type { Card } from "../game/types";
+import { cardHue } from "./colors";
 
 export interface SlotMarker {
   label: string;
@@ -19,10 +19,18 @@ interface Props {
   correctRange?: [number, number];
 }
 
-export function CardFace({ card, small, style: extra }: { card: Card; small?: boolean; style?: CSSProperties }) {
-  const style = { '--hue': cardHue(card.year), ...extra } as CSSProperties;
+export function CardFace({
+  card,
+  small,
+  style: extra,
+}: {
+  card: Card;
+  small?: boolean;
+  style?: CSSProperties;
+}) {
+  const style = { "--hue": cardHue(card.year), ...extra } as CSSProperties;
   return (
-    <div className={`card${small ? ' small' : ''}`} style={style}>
+    <div className={`card${small ? " small" : ""}`} style={style}>
       <div className="card-year">{card.year}</div>
       <div className="card-title">{card.title}</div>
       <div className="card-artist">{card.artist}</div>
@@ -44,7 +52,10 @@ const DROOP_PX = 1.3;
 /** Fan tilt and curve; position is 0 at the center of the timeline. */
 function fanStyle(position: number, count: number): CSSProperties {
   const step = Math.min(MAX_STEP_DEG, TOTAL_SPREAD_DEG / Math.max(1, count - 1));
-  return { '--rot': `${(position * step).toFixed(2)}deg`, '--dy': `${(position * position * DROOP_PX).toFixed(1)}px` } as CSSProperties;
+  return {
+    "--rot": `${(position * step).toFixed(2)}deg`,
+    "--dy": `${(position * position * DROOP_PX).toFixed(1)}px`,
+  } as CSSProperties;
 }
 
 /** How many pixels cards overlap so they fit on a single row (0 = fit as-is). */
@@ -57,20 +68,27 @@ function overlapFor(count: number, width: number): number {
 }
 
 /** On narrow screens the timeline is vertical: oldest card at the top. Breakpoint matches the mobile media query in styles.css. */
-const VERTICAL_QUERY = '(max-width: 700px)';
+const VERTICAL_QUERY = "(max-width: 700px)";
 
 function useVertical(): boolean {
   const [vertical, setVertical] = useState(() => window.matchMedia(VERTICAL_QUERY).matches);
   useEffect(() => {
     const query = window.matchMedia(VERTICAL_QUERY);
     const update = () => setVertical(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
   }, []);
   return vertical;
 }
 
-export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], markers = {}, correctRange }: Props) {
+export function Timeline({
+  cards,
+  onSelect,
+  selectedSlot,
+  disabledSlots = [],
+  markers = {},
+  correctRange,
+}: Props) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const [fanOverlap, setOverlap] = useState(0);
@@ -91,13 +109,13 @@ export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], ma
     const slotMarkers = markers[index] ?? [];
     const correct = correctRange && index >= correctRange[0] && index <= correctRange[1];
     const style = overlap > 0 ? fanStyle(index - cards.length / 2, cards.length) : undefined;
-    const classes = ['slot'];
-    if (onSelect) classes.push('interactive');
-    if (selectedSlot === index) classes.push('selected');
-    if (correct) classes.push('correct');
+    const classes = ["slot"];
+    if (onSelect) classes.push("interactive");
+    if (selectedSlot === index) classes.push("selected");
+    if (correct) classes.push("correct");
     const content = (
       <>
-        <span className="slot-plus">{correct ? '✓' : '+'}</span>
+        <span className="slot-plus">{correct ? "✓" : "+"}</span>
         {slotMarkers.map((m) => (
           <span key={m.label} className="slot-marker" style={{ background: m.color }}>
             {m.label}
@@ -106,15 +124,20 @@ export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], ma
       </>
     );
 
-    if (!onSelect) return <div className={classes.join(' ')} style={style}>{content}</div>;
+    if (!onSelect)
+      return (
+        <div className={classes.join(" ")} style={style}>
+          {content}
+        </div>
+      );
     const disabled = disabledSlots.includes(index);
     return (
       <button
         type="button"
-        className={classes.join(' ')}
+        className={classes.join(" ")}
         style={style}
         disabled={disabled}
-        aria-label={t('timeline.place', { n: index + 1 })}
+        aria-label={t("timeline.place", { n: index + 1 })}
         aria-pressed={selectedSlot === index}
         onClick={() => onSelect(index)}
       >
@@ -126,13 +149,16 @@ export function Timeline({ cards, onSelect, selectedSlot, disabledSlots = [], ma
   return (
     <div
       ref={ref}
-      className={`timeline${vertical ? ' vertical' : overlap > 0 ? ' crowded' : ''}`}
-      style={{ '--overlap': `${overlap}px` } as CSSProperties}
+      className={`timeline${vertical ? " vertical" : overlap > 0 ? " crowded" : ""}`}
+      style={{ "--overlap": `${overlap}px` } as CSSProperties}
     >
       {cards.map((card, i) => (
         <Fragment key={card.key + i}>
           {slot(i)}
-          <CardFace card={card} style={overlap > 0 ? fanStyle(i - (cards.length - 1) / 2, cards.length) : undefined} />
+          <CardFace
+            card={card}
+            style={overlap > 0 ? fanStyle(i - (cards.length - 1) / 2, cards.length) : undefined}
+          />
         </Fragment>
       ))}
       {slot(cards.length)}

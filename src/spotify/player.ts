@@ -1,5 +1,5 @@
-import { builtinCandidates } from '../game/builtinTracks';
-import i18n from '../i18n';
+import { builtinCandidates } from "../game/builtinTracks";
+import i18n from "../i18n";
 import {
   BROWSER_PREFERENCE,
   deviceLabel,
@@ -12,8 +12,8 @@ import {
   spotifyFetch,
   type DevicePreference,
   type SpotifyDevice,
-} from './api';
-import { getAccessToken } from './auth';
+} from "./api";
+import { getAccessToken } from "./auth";
 
 export interface PlayerEvents {
   onPlayingChange: (playing: boolean) => void;
@@ -47,16 +47,16 @@ interface Output {
   name: string;
 }
 
-const SDK_DEVICE_NAME = 'HitsIt (selain)';
-const SDK_URL = 'https://sdk.scdn.co/spotify-player.js';
+const SDK_DEVICE_NAME = "HitsIt (selain)";
+const SDK_URL = "https://sdk.scdn.co/spotify-player.js";
 
 function loadSdk(): Promise<void> {
   if (window.Spotify) return Promise.resolve();
   return new Promise((resolve, reject) => {
     window.onSpotifyWebPlaybackSDKReady = () => resolve();
-    const script = document.createElement('script');
+    const script = document.createElement("script");
     script.src = SDK_URL;
-    script.onerror = () => reject(new Error(i18n.t('errors.player.sdkLoad')));
+    script.onerror = () => reject(new Error(i18n.t("errors.player.sdkLoad")));
     document.head.appendChild(script);
   });
 }
@@ -102,7 +102,10 @@ export class SpotifyPlayer {
     return this.hub.events;
   }
 
-  static async create(initialEvents: PlayerEvents, preference: DevicePreference | null): Promise<SpotifyPlayer> {
+  static async create(
+    initialEvents: PlayerEvents,
+    preference: DevicePreference | null,
+  ): Promise<SpotifyPlayer> {
     await loadSdk();
     const hub: EventHub = { events: initialEvents };
     let instance: SpotifyPlayer | undefined;
@@ -115,24 +118,32 @@ export class SpotifyPlayer {
     });
 
     const deviceId = await new Promise<string>((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error(i18n.t('errors.player.noResponse'))), 20_000);
-      player.addListener('ready', ({ device_id }) => {
+      const timeout = setTimeout(
+        () => reject(new Error(i18n.t("errors.player.noResponse"))),
+        20_000,
+      );
+      player.addListener("ready", ({ device_id }) => {
         clearTimeout(timeout);
         // The SDK may reconnect with a new device ID.
         if (instance) instance.rebind(device_id);
         else resolve(device_id);
       });
-      player.addListener('initialization_error', ({ message }) => {
+      player.addListener("initialization_error", ({ message }) => {
         clearTimeout(timeout);
-        reject(new Error(i18n.t('errors.player.unsupported', { message })));
+        reject(new Error(i18n.t("errors.player.unsupported", { message })));
       });
-      player.addListener('authentication_error', ({ message }) => hub.events.onError(i18n.t('errors.player.auth', { message })));
-      player.addListener('account_error', () => hub.events.onError(i18n.t('errors.player.premium')));
-      player.addListener('playback_error', ({ message }) => {
+      player.addListener("authentication_error", ({ message }) =>
+        hub.events.onError(i18n.t("errors.player.auth", { message })),
+      );
+      player.addListener("account_error", () =>
+        hub.events.onError(i18n.t("errors.player.premium")),
+      );
+      player.addListener("playback_error", ({ message }) => {
         // The SDK complains about this when pause or seek is requested before the first track. It is not a real error.
-        if (!/no list was loaded/i.test(message)) hub.events.onError(i18n.t('errors.player.playFailed', { message }));
+        if (!/no list was loaded/i.test(message))
+          hub.events.onError(i18n.t("errors.player.playFailed", { message }));
       });
-      player.addListener('player_state_changed', (state) => {
+      player.addListener("player_state_changed", (state) => {
         if (!state || !instance || instance.remote) return;
         instance.setPlaying(!state.paused);
         instance.setProgress({
@@ -145,7 +156,7 @@ export class SpotifyPlayer {
       player.connect().then((ok) => {
         if (!ok) {
           clearTimeout(timeout);
-          reject(new Error(i18n.t('errors.player.connect')));
+          reject(new Error(i18n.t("errors.player.connect")));
         }
       });
     });
@@ -157,7 +168,9 @@ export class SpotifyPlayer {
   /** Attaches the player to a new view and reports its current state. */
   attach(events: PlayerEvents): void {
     this.hub.events = events;
-    events.onOutputChange(this.hasTrack ? this.outputName : (this.preference?.name ?? BROWSER_PREFERENCE.name));
+    events.onOutputChange(
+      this.hasTrack ? this.outputName : (this.preference?.name ?? BROWSER_PREFERENCE.name),
+    );
     events.onPlayingChange(this.playing);
     events.onProgressChange(this.progress);
   }
@@ -178,14 +191,14 @@ export class SpotifyPlayer {
     this.testTimer = undefined;
     let output = await this.findOutput();
     if (!output) {
-      this.events.onError(i18n.t('errors.player.deviceFallback', { name: this.preference?.name }));
+      this.events.onError(i18n.t("errors.player.deviceFallback", { name: this.preference?.name }));
       output = this.browserOutput();
     }
     try {
       await this.startOn(output, uri);
     } catch (e) {
       if (!isDeviceGone(e) || output.id === this.deviceId) throw e;
-      this.events.onError(i18n.t('errors.player.deviceNoResponse', { name: output.name }));
+      this.events.onError(i18n.t("errors.player.deviceNoResponse", { name: output.name }));
       await this.startOn(this.browserOutput(), uri);
     }
     this.hasTrack = true;
@@ -198,7 +211,11 @@ export class SpotifyPlayer {
   private async startOn(output: Output, uri: string): Promise<void> {
     this.useOutput(output);
     const start = () =>
-      this.command('play', {}, { method: 'PUT', body: JSON.stringify({ uris: [uri], position_ms: 0 }) });
+      this.command(
+        "play",
+        {},
+        { method: "PUT", body: JSON.stringify({ uris: [uri], position_ms: 0 }) },
+      );
     // A newly created browser device may not appear in Spotify's API right away, so retry more often for it.
     const retryDelays = output.id === this.deviceId ? [600, 1500] : [600];
     let failure: unknown;
@@ -226,7 +243,7 @@ export class SpotifyPlayer {
       const pick = tracks[Math.floor(Math.random() * tracks.length)];
       uri = (await searchTrack(pick.title, pick.artist))?.uri;
     }
-    if (!uri) throw new Error(i18n.t('errors.player.testTrackMissing'));
+    if (!uri) throw new Error(i18n.t("errors.player.testTrackMissing"));
     await this.play(uri);
     this.testTimer = setTimeout(() => {
       this.testTimer = undefined;
@@ -242,9 +259,10 @@ export class SpotifyPlayer {
       return;
     }
     const output = await this.findOutput();
-    if (!output) throw new Error(i18n.t('errors.player.deviceMissing', { name: preference?.name }));
+    if (!output) throw new Error(i18n.t("errors.player.deviceMissing", { name: preference?.name }));
     // In automatic mode the track is already playing on the discovered device, so no transfer is needed.
-    if (output.id !== this.outputId && !this.following) await this.transfer(output.id, this.playing);
+    if (output.id !== this.outputId && !this.following)
+      await this.transfer(output.id, this.playing);
     this.useOutput(output);
   }
 
@@ -259,7 +277,7 @@ export class SpotifyPlayer {
     this.testTimer = undefined;
     if (!this.remote) return this.hasTrack ? this.player.pause() : undefined;
     if (!this.playing) return;
-    await this.command('pause');
+    await this.command("pause");
     this.setPlaying(false);
   }
 
@@ -275,7 +293,7 @@ export class SpotifyPlayer {
       await this.player.seek(0);
       return this.player.resume();
     }
-    await this.command('seek', { position_ms: '0' });
+    await this.command("seek", { position_ms: "0" });
     if (this.progress) this.setProgress({ ...this.progress, positionMs: 0, at: Date.now() });
     if (!this.playing) await this.resume();
   }
@@ -285,7 +303,9 @@ export class SpotifyPlayer {
     // The slider emits values rapidly, so requests are coalesced to avoid rate limits.
     clearTimeout(this.volumeTimer);
     this.volumeTimer = setTimeout(() => {
-      this.command('volume', { volume_percent: String(Math.round(volume * 100)) }).catch(() => undefined);
+      this.command("volume", { volume_percent: String(Math.round(volume * 100)) }).catch(
+        () => undefined,
+      );
     }, VOLUME_DEBOUNCE_MS);
   }
 
@@ -293,7 +313,7 @@ export class SpotifyPlayer {
     this.stopPolling();
     clearTimeout(this.volumeTimer);
     // Otherwise a remote device would keep playing the test track after the view has already changed.
-    if (this.testTimer && this.remote) this.command('pause').catch(() => undefined);
+    if (this.testTimer && this.remote) this.command("pause").catch(() => undefined);
     clearTimeout(this.testTimer);
     this.player.disconnect();
   }
@@ -321,7 +341,12 @@ export class SpotifyPlayer {
       const device = state?.device;
       if (state?.is_playing && device?.id && !this.isStaleBrowser(device)) {
         if (!device.is_restricted) return { id: device.id, name: device.name };
-        this.events.onError(i18n.t('errors.player.deviceRestricted', { device: device.name, output: deviceLabel(this.outputName) }));
+        this.events.onError(
+          i18n.t("errors.player.deviceRestricted", {
+            device: device.name,
+            output: deviceLabel(this.outputName),
+          }),
+        );
       }
     } catch {
       // Fall back to the last used device if playback state could not be fetched.
@@ -345,11 +370,18 @@ export class SpotifyPlayer {
   }
 
   private transfer(id: string, play: boolean): Promise<void> {
-    return spotifyFetch('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [id], play }) });
+    return spotifyFetch("/me/player", {
+      method: "PUT",
+      body: JSON.stringify({ device_ids: [id], play }),
+    });
   }
 
   /** Commands are always targeted specifically at the playback device so they don't hit Spotify's currently active device. */
-  private command(path: string, params: Record<string, string> = {}, init: RequestInit = { method: 'PUT' }): Promise<void> {
+  private command(
+    path: string,
+    params: Record<string, string> = {},
+    init: RequestInit = { method: "PUT" },
+  ): Promise<void> {
     const query = new URLSearchParams({ ...params, device_id: this.outputId });
     return spotifyFetch(`/me/player/${path}?${query}`, init);
   }
@@ -370,7 +402,7 @@ export class SpotifyPlayer {
   }
 
   private async resume(): Promise<void> {
-    await this.command('play');
+    await this.command("play");
     this.setPlaying(true);
   }
 
