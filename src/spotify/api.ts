@@ -21,6 +21,7 @@ export async function spotifyFetch<T = unknown>(
   path: string,
   init: RequestInit = {},
   attempt = 0,
+  parseJson = true,
 ): Promise<T> {
   const token = await getAccessToken();
   const response = await fetch(path.startsWith("http") ? path : `${API}${path}`, {
@@ -35,11 +36,11 @@ export async function spotifyFetch<T = unknown>(
   if (response.status === 429 && attempt < 3) {
     const wait = Number(response.headers.get("Retry-After") ?? 1);
     await sleep(Math.min(wait, 10) * 1000 + 200);
-    return spotifyFetch<T>(path, init, attempt + 1);
+    return spotifyFetch<T>(path, init, attempt + 1, parseJson);
   }
   if (response.status === 401 && attempt < 1) {
     await getAccessToken(true);
-    return spotifyFetch<T>(path, init, attempt + 1);
+    return spotifyFetch<T>(path, init, attempt + 1, parseJson);
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);
@@ -48,9 +49,14 @@ export async function spotifyFetch<T = unknown>(
       response.status,
     );
   }
-  if (response.status === 204) return undefined as T;
+  if (!parseJson || response.status === 204) return undefined as T;
   const text = await response.text();
   return (text ? JSON.parse(text) : undefined) as T;
+}
+
+/** Sends a playback control request where Spotify may return 204 or a plain-text snapshot ID instead of JSON. */
+export async function spotifyCommand(path: string, init: RequestInit = {}): Promise<void> {
+  await spotifyFetch(path, init, 0, false);
 }
 
 // --- Playback devices ---

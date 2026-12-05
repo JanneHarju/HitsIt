@@ -9,7 +9,7 @@ import {
   isBrowserPreference,
   searchTrack,
   SpotifyApiError,
-  spotifyFetch,
+  spotifyCommand,
   type DevicePreference,
   type SpotifyDevice,
 } from "./api";
@@ -370,7 +370,7 @@ export class SpotifyPlayer {
   }
 
   private transfer(id: string, play: boolean): Promise<void> {
-    return spotifyFetch("/me/player", {
+    return spotifyCommand("/me/player", {
       method: "PUT",
       body: JSON.stringify({ device_ids: [id], play }),
     });
@@ -383,7 +383,7 @@ export class SpotifyPlayer {
     init: RequestInit = { method: "PUT" },
   ): Promise<void> {
     const query = new URLSearchParams({ ...params, device_id: this.outputId });
-    return spotifyFetch(`/me/player/${path}?${query}`, init);
+    return spotifyCommand(`/me/player/${path}?${query}`, init);
   }
 
   private setPlaying(playing: boolean): void {

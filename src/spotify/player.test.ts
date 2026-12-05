@@ -338,4 +338,28 @@ describe("SpotifyPlayer soittolaite", () => {
     expect(events.onError).toHaveBeenCalledOnce();
     expect(playCall()?.url).toContain(`device_id=${BROWSER_ID}`);
   });
+
+  it("ei kaadu, kun play/pause/transfer palauttaa 200 OK ja ei-JSON-tekstin", async () => {
+    const baseFetch = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string, init: RequestInit = {}) => {
+        if (init.method === "PUT" && url.includes("/me/player")) {
+          calls.push({ url, method: init.method });
+          return new Response("oO_zMkho6LjZoUmZNNdURma8waE", {
+            status: 200,
+            headers: { "Content-Type": "text/plain" },
+          });
+        }
+        return baseFetch(url, init);
+      }),
+    );
+
+    const player = await SpotifyPlayer.create(events, { name: "Olohuone", type: "Speaker" });
+    await player.play("spotify:track:1");
+    await player.pause();
+    await player.setOutput({ name: "MacBook", type: "Computer" });
+    expect(events.onError).not.toHaveBeenCalled();
+    player.disconnect();
+  });
 });
