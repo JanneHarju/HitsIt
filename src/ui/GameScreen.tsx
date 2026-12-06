@@ -15,7 +15,7 @@ import logo from "../HtsIt-logo1.png";
 import { playerColor } from "./colors";
 import { ConfirmModal } from "./ConfirmModal";
 import { NowPlaying } from "./NowPlaying";
-import { Scoreboard, Standings } from "./Standings";
+import { Scoreboard, Standings, WinnerBanner } from "./Standings";
 import { CardFace, Timeline, type SlotMarker } from "./Timeline";
 import { useGame } from "./useGame";
 
@@ -270,6 +270,7 @@ function TurnHeader({ state }: { state: GameState }) {
           target: state.settings.targetCards,
           tokens: active.tokens,
         })}
+        {(active.pebbles ?? 0) > 0 && ` · ${t("game.turn.pebbles", { pebbles: active.pebbles })}`}
       </span>
     </div>
   );
@@ -534,10 +535,12 @@ function RevealView({ game }: { game: GameApi }) {
               />
               {t("game.bonus.artist")}
             </label>
-            <span className={`bonus${outcome.tokenEarned ? " on" : ""}`}>
+            <span className={`bonus${outcome.tokenEarned || outcome.pebbleEarned ? " on" : ""}`}>
               {outcome.tokenEarned
                 ? t("game.bonus.single", { name: active.name })
-                : t("game.bonus.both")}
+                : outcome.pebbleEarned
+                  ? t("game.bonus.pebble", { name: active.name })
+                  : t("game.bonus.both")}
             </span>
           </div>
           <YearEditor game={game} />
@@ -561,17 +564,9 @@ function RevealView({ game }: { game: GameApi }) {
 
 function FinishedView({ state, onExit }: { state: GameState; onExit: () => void }) {
   const { t } = useTranslation();
-  const names = state.players.filter((p) => state.winners.includes(p.id)).map((p) => p.name);
   return (
     <>
-      <div className="winner-banner">
-        <div className="trophy">🏆</div>
-        <h1>
-          {names.length > 1
-            ? t("game.win.tie", { names: names.join(" & ") })
-            : t("game.win.single", { name: names[0] })}
-        </h1>
-      </div>
+      <WinnerBanner state={state} />
       <Standings state={state} title={t("game.finalResult")} detailed />
       <div className="actions center">
         <button type="button" className="primary big" onClick={onExit}>

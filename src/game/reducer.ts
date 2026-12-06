@@ -40,6 +40,7 @@ export interface TurnResult {
   activeCorrect: boolean;
   winnerId: number | null;
   tokenEarned: boolean;
+  pebbleEarned: boolean;
 }
 
 export interface GameState {
@@ -55,7 +56,7 @@ export interface GameState {
   winners: number[];
 }
 
-export const STATE_VERSION = 1;
+export const STATE_VERSION = 2;
 
 export type Action =
   | {
@@ -89,6 +90,7 @@ export interface Outcome {
   challengeResults: { playerId: number; slot: number; correct: boolean }[];
   winnerId: number | null;
   tokenEarned: boolean;
+  pebbleEarned: boolean;
 }
 
 export interface GameStateLike {
@@ -163,12 +165,35 @@ export function computeOutcome(state: GameStateLike): Outcome | null {
     challengeResults,
     winnerId,
     tokenEarned: turn.titleOk && turn.artistOk,
+    pebbleEarned: turn.titleOk !== turn.artistOk,
   };
 }
 
 export function leaders(players: Player[]): number[] {
-  const best = Math.max(...players.map((p) => p.timeline.length));
-  return players.filter((p) => p.timeline.length === best).map((p) => p.id);
+  const bestCards = Math.max(...players.map((p) => p.timeline.length));
+  const topCards = players.filter((p) => p.timeline.length === bestCards);
+  if (topCards.length <= 1) return topCards.map((p) => p.id);
+
+  const bestTokens = Math.max(...topCards.map((p) => p.tokens));
+  const topTokens = topCards.filter((p) => p.tokens === bestTokens);
+  if (topTokens.length <= 1) return topTokens.map((p) => p.id);
+
+  const bestPebbles = Math.max(...topTokens.map((p) => p.pebbles ?? 0));
+  return topTokens.filter((p) => (p.pebbles ?? 0) === bestPebbles).map((p) => p.id);
+}
+
+/** Reports whether a single winner emerged by breaking a card-count tie via stones or pebbles. */
+export function tiebreakerReason(
+  players: Player[],
+  winners: number[],
+): "tokens" | "pebbles" | null {
+  if (winners.length !== 1) return null;
+  const bestCards = Math.max(...players.map((p) => p.timeline.length));
+  const topCards = players.filter((p) => p.timeline.length === bestCards);
+  if (topCards.length <= 1) return null;
+  const bestTokens = Math.max(...topCards.map((p) => p.tokens));
+  const topTokens = topCards.filter((p) => p.tokens === bestTokens);
+  return topTokens.length <= 1 ? "tokens" : "pebbles";
 }
 
 function toReveal(state: GameState): GameState {
@@ -189,10 +214,11 @@ function advance(state: GameState): GameState {
   const active = activePlayer(state);
   const card: Card = { ...state.turn.card, year: outcome.year };
   const players = state.players.map((p) => {
-    let { timeline, tokens } = p;
+    let { timeline, tokens, pebbles = 0 } = p;
     if (p.id === outcome.winnerId) timeline = insertSorted(timeline, card);
     if (p.id === active.id && outcome.tokenEarned) tokens = Math.min(MAX_TOKENS, tokens + 1);
-    return { ...p, timeline, tokens };
+    if (p.id === active.id && outcome.pebbleEarned) pebbles += 1;
+    return { ...p, timeline, tokens, pebbles };
   });
   const results: TurnResult[] = [
     ...state.results,
@@ -203,6 +229,7 @@ function advance(state: GameState): GameState {
       activeCorrect: outcome.activeCorrect,
       winnerId: outcome.winnerId,
       tokenEarned: outcome.tokenEarned,
+      pebbleEarned: outcome.pebbleEarned,
     },
   ];
   const next = { ...state, players, results, turn: null };
@@ -310,6 +337,7 @@ export function createGame(
       id,
       name: name.trim(),
       tokens: settings.startTokens,
+      pebbles: 0,
       timeline: id === 0 && settings.testMode ? TEMP_TEST_CARDS : [startCards[id]], // TEMP
     })),
     deck,

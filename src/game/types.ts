@@ -28,6 +28,7 @@ export interface Player {
   id: number;
   name: string;
   tokens: number;
+  pebbles: number;
   timeline: Card[];
 }
 

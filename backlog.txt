@@ -25,6 +25,7 @@ x20. puske koodit firman githubiin
 x21. lisää kuvia readme.md:hen
 x22. tee joululaulu lista jossa kappaleita jotka suomalaiset tunnistaa(suomalaisia, englanninkielisiä ja mahdolliseti monialusta
 x24. tee manifest.json jotta sen saa "asennettua" niin kuin sovelluksen
+x25. jos tietää jomman kumman kappaleen nimen tai esittäjän niin niistä saa pikku kiviä ja niitä voi käyttää lopuksi tiebreakerina
 
 11. some integrointi? Miksi?
 14. reduxi mahdollisesti käyttöön? Miksi?
@@ -44,6 +45,6 @@ x24. tee manifest.json jotta sen saa "asennettua" niin kuin sovelluksen
     * Olisi hyvä jos pelin etenemistä kokonaisuudessaan pystyisi näyttämään vaikka televisiosta käsin. Miten tämä onnistuu? selaimella sivulle ja valitaan spektator moodi ja syötetään sama peli koodi kuin osallistujatkin? Jos siis hostaaja itsekkin käyttää sovellusta kännykällä.
     * pelitilan pitää siis synkautua osallistujien kesken taustalla jatkuvasti. aina kun yksi esimerkiksi haastaa tai kieltäytyy haastosta niin tieto pitää päivittyä kaikille muille jotta esimerkiksi seuraava haastovuorossa tietää tehdä oman valintansa. Ääni merkki aina kun on osallistujan oma vuoro tehdä jotain?
     * tälläinen peli arkkitehtuuri pitää siis ottaa huomioon kun valitaan missä peliä jaetaan. Ei app store eikä play kauppa.
-
+26. mobiilissa alkuun kun on vai yksi kappale niin vaikea hahmottaa onko mennyt ylhäällä vai alhaalla
     
 

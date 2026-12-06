@@ -17,6 +17,7 @@ import {
   createGame,
   currentChallengerId,
   gameReducer,
+  tiebreakerReason,
   type Action,
   type GameState,
 } from "./reducer";
@@ -85,6 +86,7 @@ describe("peli", () => {
     const game = newGame(["A", "B"], [1980, 1990]);
     expect(game.players.map((p) => p.timeline.map((c) => c.year))).toEqual([[1980], [1990]]);
     expect(game.players.map((p) => p.tokens)).toEqual([1, 1]);
+    expect(game.players.map((p) => p.pebbles)).toEqual([0, 0]);
     expect(game.phase).toBe("ready");
   });
 
@@ -132,7 +134,7 @@ describe("peli", () => {
   });
 
   describe("tokenit", () => {
-    it("kappaleen ja esittäjän arvaus antaa tokenin, vain toinen ei", () => {
+    it("kappaleen ja esittäjän arvaus antaa tokenin, vain toinen antaa pikkukiven", () => {
       const base = withCard(newGame(["A", "B"], [1980, 1990], { startTokens: 0 }), card(1970));
       const locked = run(base, { type: "SELECT_SLOT", slot: 0 }, { type: "LOCK_SLOT" });
 
@@ -143,9 +145,27 @@ describe("peli", () => {
         { type: "ADVANCE" },
       );
       expect(both.players[0].tokens).toBe(1);
+      expect(both.players[0].pebbles).toBe(0);
+      expect(both.results[0]).toMatchObject({ tokenEarned: true, pebbleEarned: false });
 
-      const one = run(locked, { type: "TOGGLE_GUESS", field: "title" }, { type: "ADVANCE" });
-      expect(one.players[0].tokens).toBe(0);
+      const onlyTitle = run(locked, { type: "TOGGLE_GUESS", field: "title" }, { type: "ADVANCE" });
+      expect(onlyTitle.players[0].tokens).toBe(0);
+      expect(onlyTitle.players[0].pebbles).toBe(1);
+      expect(onlyTitle.results[0]).toMatchObject({ tokenEarned: false, pebbleEarned: true });
+
+      const onlyArtist = run(
+        locked,
+        { type: "TOGGLE_GUESS", field: "artist" },
+        { type: "ADVANCE" },
+      );
+      expect(onlyArtist.players[0].tokens).toBe(0);
+      expect(onlyArtist.players[0].pebbles).toBe(1);
+      expect(onlyArtist.results[0]).toMatchObject({ tokenEarned: false, pebbleEarned: true });
+
+      const neither = run(locked, { type: "ADVANCE" });
+      expect(neither.players[0].tokens).toBe(0);
+      expect(neither.players[0].pebbles).toBe(0);
+      expect(neither.results[0]).toMatchObject({ tokenEarned: false, pebbleEarned: false });
     });
 
     it("tokenit rajoittuvat viiteen", () => {
@@ -448,13 +468,104 @@ describe("peli", () => {
       expect(game.phase).toBe("finished");
     });
 
-    it("tasatilanne jakaa voiton", () => {
+    it("tasatilanne jakaa voiton kun kivet ja pikkukivetkin ovat tasan", () => {
       let game = newGame(["A", "B"], [1980, 1990], { startTokens: 0, targetCards: 2 });
       game = run(game, { type: "BEGIN_ROUND" });
       game = winRound(game, 1970, 0);
       game = winRound(game, 1960, 0);
       expect(game.phase).toBe("finished");
       expect(game.winners).toEqual([0, 1]);
+      expect(tiebreakerReason(game.players, game.winners)).toBeNull();
+    });
+
+    it("normaalit kivet ratkaisevat tasapelin ennen pikkukiviä", () => {
+      let game = newGame(["A", "B"], [1980, 1990], { startTokens: 0, targetCards: 2 });
+      game = run(game, { type: "BEGIN_ROUND" });
+      // A places correctly and knows both -> +1 normal stone.
+      game = run(
+        game,
+        { type: "CARD_DRAWN", card: card(1970), deck: [] },
+        { type: "SELECT_SLOT", slot: 0 },
+        { type: "LOCK_SLOT" },
+        { type: "TOGGLE_GUESS", field: "title" },
+        { type: "TOGGLE_GUESS", field: "artist" },
+        { type: "ADVANCE" },
+      );
+      // B places correctly and knows artist -> +1 pebble, 0 normal stones.
+      game = run(
+        game,
+        { type: "CARD_DRAWN", card: card(1960), deck: [] },
+        { type: "SELECT_SLOT", slot: 0 },
+        { type: "LOCK_SLOT" },
+        { type: "REVEAL" },
+        { type: "TOGGLE_GUESS", field: "artist" },
+        { type: "ADVANCE" },
+      );
+      expect(game.phase).toBe("finished");
+      expect(game.players.map((p) => [p.timeline.length, p.tokens, p.pebbles])).toEqual([
+        [2, 1, 0],
+        [2, 0, 1],
+      ]);
+      expect(game.winners).toEqual([0]);
+      expect(tiebreakerReason(game.players, game.winners)).toBe("tokens");
+    });
+
+    it("pikkukivet ratkaisevat tasatilanteen kun kivetkin ovat tasan", () => {
+      let game = newGame(["A", "B"], [1980, 1990], { startTokens: 0, targetCards: 2 });
+      game = run(game, { type: "BEGIN_ROUND" });
+      // A places correctly with 0 guesses.
+      game = winRound(game, 1970, 0);
+      // B places correctly and knows the artist -> +1 pebble.
+      game = run(
+        game,
+        { type: "CARD_DRAWN", card: card(1960), deck: [] },
+        { type: "SELECT_SLOT", slot: 0 },
+        { type: "LOCK_SLOT" },
+        { type: "TOGGLE_GUESS", field: "artist" },
+        { type: "ADVANCE" },
+      );
+      expect(game.phase).toBe("finished");
+      expect(game.players.map((p) => p.pebbles)).toEqual([0, 1]);
+      expect(game.winners).toEqual([1]);
+      expect(tiebreakerReason(game.players, game.winners)).toBe("pebbles");
+    });
+
+    it("korttimäärä ratkaisee ennen kiviä ja pikkukiviä", () => {
+      let game = newGame(["A", "B"], [1980, 1990], { startTokens: 0, targetCards: 2 });
+      game = run(game, { type: "BEGIN_ROUND" });
+      game = winRound(game, 1970, 0); // A reaches 2 cards, 0 pebbles
+      // B places wrong, but knows title -> 1 card, 1 pebble
+      game = run(
+        game,
+        { type: "CARD_DRAWN", card: card(2000), deck: [] },
+        { type: "SELECT_SLOT", slot: 0 },
+        { type: "LOCK_SLOT" },
+        { type: "TOGGLE_GUESS", field: "title" },
+        { type: "ADVANCE" },
+      );
+      expect(game.phase).toBe("finished");
+      expect(game.players.map((p) => [p.timeline.length, p.pebbles])).toEqual([
+        [2, 0],
+        [1, 1],
+      ]);
+      expect(game.winners).toEqual([0]);
+      expect(tiebreakerReason(game.players, game.winners)).toBeNull();
+    });
+
+    it("pakan loppuminen ratkaisee tasapelin pikkukivillä", () => {
+      let game = withCard(newGame(["A", "B"], [1980, 1990], { startTokens: 0 }), card(1970));
+      // A gets 1 pebble on a missed placement, then B draws and deck runs out.
+      game = run(
+        game,
+        { type: "SELECT_SLOT", slot: 1 },
+        { type: "LOCK_SLOT" },
+        { type: "TOGGLE_GUESS", field: "title" },
+        { type: "ADVANCE" },
+        { type: "DECK_EMPTY" },
+      );
+      expect(game.phase).toBe("finished");
+      expect(game.winners).toEqual([0]);
+      expect(tiebreakerReason(game.players, game.winners)).toBe("pebbles");
     });
 
     it("pakan loppuminen päättää pelin eniten kortteja keränneen voitolla", () => {

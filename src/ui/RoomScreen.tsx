@@ -30,7 +30,7 @@ import { playerColor } from "./colors";
 import { ConfirmModal } from "./ConfirmModal";
 import { NowPlaying } from "./NowPlaying";
 import { QrCode } from "./QrCode";
-import { Scoreboard, Standings } from "./Standings";
+import { Scoreboard, Standings, WinnerBanner } from "./Standings";
 import { CardFace, Timeline, type SlotMarker } from "./Timeline";
 import { errorMessage, useOutputControl, useSpotifyPlayer } from "./usePlayer";
 
@@ -921,6 +921,8 @@ function MultiplayerStage({
               target: game.settings.targetCards,
               tokens: active.tokens,
             })}
+            {(active.pebbles ?? 0) > 0 &&
+              ` · ${t("game.turn.pebbles", { pebbles: active.pebbles })}`}
           </span>
         </div>
 
@@ -1167,10 +1169,14 @@ function MultiplayerStage({
                     />
                     {t("game.bonus.artist")}
                   </label>
-                  <span className={`bonus${outcome.tokenEarned ? " on" : ""}`}>
+                  <span
+                    className={`bonus${outcome.tokenEarned || outcome.pebbleEarned ? " on" : ""}`}
+                  >
                     {outcome.tokenEarned
                       ? t("game.bonus.single", { name: active.name })
-                      : t("game.bonus.both")}
+                      : outcome.pebbleEarned
+                        ? t("game.bonus.pebble", { name: active.name })
+                        : t("game.bonus.both")}
                   </span>
                 </div>
                 <HostYearEditor
@@ -1182,10 +1188,14 @@ function MultiplayerStage({
               </>
             ) : (
               <div className="guesses">
-                <span className={`bonus${outcome.tokenEarned ? " on" : ""}`}>
+                <span
+                  className={`bonus${outcome.tokenEarned || outcome.pebbleEarned ? " on" : ""}`}
+                >
                   {outcome.tokenEarned
                     ? t("game.bonus.single", { name: active.name })
-                    : t("game.bonus.both")}
+                    : outcome.pebbleEarned
+                      ? t("game.bonus.pebble", { name: active.name })
+                      : t("game.bonus.both")}
                 </span>
               </div>
             )}
@@ -1241,17 +1251,9 @@ function MultiplayerStage({
   }
 
   // finished
-  const names = game.players.filter((p) => game.winners.includes(p.id)).map((p) => p.name);
   return (
     <>
-      <div className="winner-banner">
-        <div className="trophy">🏆</div>
-        <h1>
-          {names.length > 1
-            ? t("game.win.tie", { names: names.join(" & ") })
-            : t("game.win.single", { name: names[0] })}
-        </h1>
-      </div>
+      <WinnerBanner state={game} />
       <Standings state={game} title={t("game.finalResult")} detailed />
       <div className="actions center">
         {isHost ? (

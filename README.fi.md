@@ -41,7 +41,7 @@ Client ID ei ole salaisuus. Kirjautuminen käyttää PKCE-vuota, joten Client Se
 3. **Vuoro:** paina _Aloita peli_ / _Seuraava pelaaja_. Kappale alkaa soida heti. Kappaleen tietoja ei näytetä missään.
 4. Pelaaja valitsee aikajanalta paikan (klikkaamalla tai nuolinäppäimillä) ja painaa _Lukitse valinta_ (Enter).
 5. **Haaste:** muut pelaajat voivat käyttää kiven ja valita eri paikan. Jos vuorossa oleva on väärässä, vuorojärjestyksessä ensimmäinen oikein haastanut saa kortin.
-6. **Paljastus:** kappaleen nimi, esittäjä ja vuosi tulevat näkyviin. Isäntä rastittaa, arvasiko pelaaja kappaleen nimen ja esittäjän. Kun molemmat ovat oikein, pelaaja saa kiven (enintään 5).
+6. **Paljastus:** kappaleen nimi, esittäjä ja vuosi tulevat näkyviin. Isäntä rastittaa, arvasiko pelaaja kappaleen nimen ja esittäjän. Kun molemmat ovat oikein, pelaaja saa kiven (enintään 5). Jos vain toinen on oikein, pelaaja saa pikkukiven (🪨). Tasatilanteessa voiton ratkaisevat ensin kivet ja sen jälkeen pikkukivet.
 7. Kun kaikki ovat pelanneet vuoronsa, näytetään **kierroksen tilanne**: sijoitukset, korttimäärät, kivet ja kunkin kierroksen tulos.
 
 Sama vuosi käy kortin kummallekin puolelle. Kivellä voi myös ohittaa kappaleen (−1 🪙) ennen sijoitusta. Jos vuosi on selvästi väärin, sen voi korjata paljastusnäkymässä (_Vuosi väärin? Korjaa_).
@@ -107,7 +107,7 @@ npm run preview    # tuotantobuildin esikatselu osoitteessa 127.0.0.1:5173
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `src/game/`      | Pelilogiikka: säännöt (`rules.ts`), tilakone (`reducer.ts`), pakka ja kortin nosto (`deck.ts`, `resolver.ts`), klassikkolista (`builtinTracks.ts`) ja pohjalistat (`catalog/`) |
 | `src/spotify/`   | PKCE-kirjautuminen, Web API, Web Playback SDK -soitin ja MusicBrainz-vuositarkistus                                                                                            |
-| `src/ui/`        | React-näkymät: aloitus, asetukset, peli, aikajana, tilannetaulut                                                                                                                 |
+| `src/ui/`        | React-näkymät: aloitus, asetukset, peli, aikajana, tilannetaulut                                                                                                               |
 | `src/i18n/`      | Kieliversiot (suomi ja englanti)                                                                                                                                               |
 | `src/session.ts` | Istunto, asetusten ja pelin tallennus                                                                                                                                          |
 

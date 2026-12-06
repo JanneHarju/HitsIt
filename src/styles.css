@@ -1066,6 +1066,11 @@ button.slot.interactive:not(:disabled):hover {
   font-size: 0.8rem;
   min-width: 2.2em;
   text-align: right;
+  white-space: nowrap;
+}
+
+.scoreboard .pebble-count {
+  color: var(--muted);
 }
 
 /* ---------- Standings / game over ---------- */
@@ -1121,7 +1126,8 @@ button.slot.interactive:not(:disabled):hover {
   color: var(--c);
 }
 
-.who-head .count {
+.who-head .count,
+.who-head .pebbles {
   color: var(--muted);
 }
 
@@ -1200,6 +1206,13 @@ button.slot.interactive:not(:disabled):hover {
 .winner-banner h1 {
   font-size: clamp(2.2rem, 5vw, 4rem);
   color: var(--yellow);
+}
+
+.winner-banner .tiebreaker-note {
+  margin: 10px auto 0;
+  color: var(--cyan);
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
 @media (max-width: 1100px) {
@@ -1911,4 +1924,3 @@ button.slot.interactive:not(:disabled):hover {
   width: 100%;
   margin: 0 auto;
 }
-

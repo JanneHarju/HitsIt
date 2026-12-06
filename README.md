@@ -41,7 +41,7 @@ The Client ID is not a secret. Sign-in uses the PKCE flow, so no Client Secret i
 3. **Turn:** press _Start game_ / _Next player_. The song starts playing immediately. Song details are not shown anywhere.
 4. The player picks a place on the timeline (by clicking or with the arrow keys) and presses _Lock in_ (Enter).
 5. **Challenge:** the other players can spend a stone and pick a different place. If the active player is wrong, the first correct challenger in turn order gets the card.
-6. **Reveal:** the song title, artist and year are shown. The host ticks whether the player guessed the title and artist. When both are correct, the player gets a stone (at most 5).
+6. **Reveal:** the song title, artist and year are shown. The host ticks whether the player guessed the title and artist. When both are correct, the player gets a stone (at most 5). If only one is correct, the player gets a pebble (🪨). In a tie, normal stones break the tie first, followed by pebbles.
 7. When everyone has had their turn, the **round standings** are shown: rankings, card counts, stones and each round's result.
 
 The same year is valid on both sides of a card. A stone can also be used to skip a song (−1 🪙) before placing. If the year is clearly wrong, fix it in the reveal view (_Wrong year? Fix it_).

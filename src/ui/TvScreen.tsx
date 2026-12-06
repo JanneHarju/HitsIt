@@ -12,7 +12,7 @@ import { useWakeLock } from "../multiplayer/useWakeLock";
 import { playerColor } from "./colors";
 import { NowPlaying } from "./NowPlaying";
 import { QrCode } from "./QrCode";
-import { Scoreboard, Standings } from "./Standings";
+import { Scoreboard, Standings, WinnerBanner } from "./Standings";
 import { CardFace, Timeline, type SlotMarker } from "./Timeline";
 
 function TvCodeEntry() {
@@ -259,6 +259,8 @@ function TvPlayingStage({ snapshot }: { snapshot: RoomSnapshot }) {
                   target: game.settings.targetCards,
                   tokens: active.tokens,
                 })}
+                {(active.pebbles ?? 0) > 0 &&
+                  ` · ${t("game.turn.pebbles", { pebbles: active.pebbles })}`}
               </span>
             </div>
             <NowPlaying
@@ -344,25 +346,12 @@ function TvPlayingStage({ snapshot }: { snapshot: RoomSnapshot }) {
           />
         )}
 
-        {game.phase === "finished" &&
-          (() => {
-            const names = game.players
-              .filter((p) => game.winners.includes(p.id))
-              .map((p) => p.name);
-            return (
-              <>
-                <div className="winner-banner">
-                  <div className="trophy">🏆</div>
-                  <h1>
-                    {names.length > 1
-                      ? t("game.win.tie", { names: names.join(" & ") })
-                      : t("game.win.single", { name: names[0] })}
-                  </h1>
-                </div>
-                <Standings state={game} title={t("game.finalResult")} detailed />
-              </>
-            );
-          })()}
+        {game.phase === "finished" && (
+          <>
+            <WinnerBanner state={game} />
+            <Standings state={game} title={t("game.finalResult")} detailed />
+          </>
+        )}
       </main>
       {showBoard && <Scoreboard state={game} connectedPlayerIds={snapshot.connectedPlayerIds} />}
     </div>
