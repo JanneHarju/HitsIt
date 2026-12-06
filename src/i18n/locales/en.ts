@@ -324,6 +324,8 @@ const en: Shape<typeof fi> = {
   },
   timeline: {
     place: "Place card at position {{n}}",
+    older: "↑ Older",
+    newer: "↓ Newer",
   },
   errors: {
     api: {

@@ -113,9 +113,22 @@ export function Timeline({
     if (onSelect) classes.push("interactive");
     if (selectedSlot === index) classes.push("selected");
     if (correct) classes.push("correct");
+    const direction =
+      vertical && cards.length > 0
+        ? index === 0
+          ? t("timeline.older")
+          : index === cards.length
+            ? t("timeline.newer")
+            : null
+        : null;
     const content = (
       <>
         <span className="slot-plus">{correct ? "✓" : "+"}</span>
+        {direction && (
+          <span className="slot-dir" aria-hidden="true">
+            {direction}
+          </span>
+        )}
         {slotMarkers.map((m) => (
           <span key={m.label} className="slot-marker" style={{ background: m.color }}>
             {m.label}

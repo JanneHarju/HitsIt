@@ -1390,6 +1390,11 @@ button.slot.interactive:not(:disabled):hover {
     font-size: 1.3rem;
   }
 
+  .timeline.vertical .slot-dir {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
   .timeline.vertical .slot-marker {
     writing-mode: horizontal-tb;
     transform: none;

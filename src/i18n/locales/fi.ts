@@ -320,6 +320,8 @@ const fi = {
   },
   timeline: {
     place: "Aseta kortti paikkaan {{n}}",
+    older: "↑ Vanhempi",
+    newer: "↓ Uudempi",
   },
   errors: {
     api: {
